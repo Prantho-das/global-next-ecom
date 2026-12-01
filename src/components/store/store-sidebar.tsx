@@ -64,6 +64,7 @@ export function StoreSidebar({
 }: StoreSidebarProps) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [desktopOpen, setDesktopOpen] = useState(true);
   const [openAccordions, setOpenAccordions] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
@@ -75,9 +76,20 @@ export function StoreSidebar({
         setMobileOpen((prev) => !prev);
       }
     }
+    function handleDesktopToggle(e: Event) {
+      const custom = e as CustomEvent<{ open?: boolean }>;
+      if (typeof custom.detail?.open === "boolean") {
+        setDesktopOpen(custom.detail.open);
+      } else {
+        setDesktopOpen((prev) => !prev);
+      }
+    }
     window.addEventListener("toggle-mobile-sidebar", handleToggle);
-    return () =>
+    window.addEventListener("toggle-desktop-sidebar", handleDesktopToggle);
+    return () => {
       window.removeEventListener("toggle-mobile-sidebar", handleToggle);
+      window.removeEventListener("toggle-desktop-sidebar", handleDesktopToggle);
+    };
   }, []);
 
   function toggleAccordion(slug: string, e: React.MouseEvent) {
@@ -98,16 +110,16 @@ export function StoreSidebar({
         />
       )}
 
-      {/* Desktop Sticky Left Sidebar (Exact Basa UI w-64 Sidebar) */}
-      <aside className="hidden xl:flex shrink-0 w-64 bg-white border-r border-slate-200 overflow-hidden flex-col justify-between sticky top-14 sm:top-16 h-[calc(100vh-3.5rem)] sm:h-[calc(100vh-4rem)] z-20 font-sans shadow-xs">
+      {/* Desktop Sticky Left Sidebar (Exact Basa UI w-64 Collapsible Sidebar) */}
+      <aside
+        className={`hidden xl:flex shrink-0 bg-white border-slate-200 overflow-hidden flex-col justify-between sticky top-[112px] h-[calc(100vh-112px)] transition-all duration-300 ease-in-out z-30 font-sans ${
+          desktopOpen
+            ? "w-64 border-r opacity-100"
+            : "w-0 border-r-0 opacity-0 pointer-events-none"
+        }`}
+      >
         <div className="w-64 flex flex-col flex-1 min-h-0 bg-white">
-          <div className="p-3 border-b border-slate-100 bg-[#EBF7EF]/50">
-            <span className="text-[11px] font-black text-[#5F9118] uppercase tracking-wider block">
-              ক্যাটাগরি ব্রাউজ করুন
-            </span>
-          </div>
-
-          <ul className="text-sm font-semibold text-slate-700 divide-y divide-slate-100 flex-1 overflow-y-auto pb-4 scrollbar-thin">
+          <ul className="text-sm font-semibold text-slate-700 divide-y divide-slate-100 flex-1 overflow-y-auto custom-scroll pb-2">
             <li>
               <Link
                 href="/products"

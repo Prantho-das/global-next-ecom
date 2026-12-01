@@ -100,6 +100,7 @@ export interface CheckoutFormProps {
   outsideDhakaFee?: number;
   defaultCountry?: string;
   shippingLocations?: readonly ShippingLocationRule[];
+  requirePhoneOtp?: boolean;
 }
 
 export function CheckoutForm({
@@ -110,6 +111,7 @@ export function CheckoutForm({
   outsideDhakaFee = 120,
   defaultCountry = "Bangladesh",
   shippingLocations = [],
+  requirePhoneOtp = false,
 }: CheckoutFormProps) {
   const router = useRouter();
   const dynamicTree: Record<string, Record<string, Record<string, string[]>>> =
@@ -249,7 +251,7 @@ export function CheckoutForm({
       line,
       note: note.trim() || undefined,
       couponCode: couponCode.trim() || undefined,
-      otpCode,
+      otpCode: requirePhoneOtp ? otpCode : undefined,
       idempotencyKey,
     });
     setLoading(false);
@@ -281,7 +283,7 @@ export function CheckoutForm({
           )}
 
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
-            <div className="sm:col-span-8">
+            <div className={requirePhoneOtp ? "sm:col-span-8" : "sm:col-span-12"}>
               <label htmlFor="chk-phone" className="block text-xs font-bold text-slate-700 mb-1">
                 মোবাইল নম্বর
               </label>
@@ -300,33 +302,37 @@ export function CheckoutForm({
                 className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#5F9118] focus:ring-2 focus:ring-[#5F9118]/20 transition-all"
               />
             </div>
-            <div className="sm:col-span-4">
-              <button
-                type="button"
-                className="w-full bg-[#0F3F0D] hover:bg-[#071f06] text-white py-2.5 px-3 rounded-xl font-bold text-xs shadow-xs transition-all active:scale-95 disabled:opacity-50"
-                disabled={loading || phone.trim().length < 11}
-                onClick={handleSendOtp}
-              >
-                {otpSent ? "পুনরায় OTP পাঠান" : "OTP কোড পাঠান"}
-              </button>
-            </div>
+            {requirePhoneOtp && (
+              <div className="sm:col-span-4">
+                <button
+                  type="button"
+                  className="w-full bg-[#0F3F0D] hover:bg-[#071f06] text-white py-2.5 px-3 rounded-xl font-bold text-xs shadow-xs transition-all active:scale-95 disabled:opacity-50"
+                  disabled={loading || phone.trim().length < 11}
+                  onClick={handleSendOtp}
+                >
+                  {otpSent ? "পুনরায় OTP পাঠান" : "OTP কোড পাঠান"}
+                </button>
+              </div>
+            )}
           </div>
 
-          <div>
-            <label htmlFor="chk-otp" className="block text-xs font-bold text-slate-700 mb-1">
-              ৬ ডিজিট OTP কোড
-            </label>
-            <input
-              id="chk-otp"
-              type="text"
-              required
-              maxLength={6}
-              value={otpCode}
-              onChange={(e) => setOtpCode(e.target.value)}
-              placeholder="123456"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#5F9118] focus:ring-2 focus:ring-[#5F9118]/20 transition-all font-mono font-bold tracking-widest"
-            />
-          </div>
+          {requirePhoneOtp && (
+            <div>
+              <label htmlFor="chk-otp" className="block text-xs font-bold text-slate-700 mb-1">
+                ৬ ডিজিট OTP কোড
+              </label>
+              <input
+                id="chk-otp"
+                type="text"
+                required
+                maxLength={6}
+                value={otpCode}
+                onChange={(e) => setOtpCode(e.target.value)}
+                placeholder="123456"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#5F9118] focus:ring-2 focus:ring-[#5F9118]/20 transition-all font-mono font-bold tracking-widest"
+              />
+            </div>
+          )}
 
           <div>
             <label htmlFor="chk-name" className="block text-xs font-bold text-slate-700 mb-1">
@@ -550,6 +556,12 @@ export function CheckoutForm({
                 {formatBdt(couponPreview?.subtotal ?? subtotal)}
               </span>
             </div>
+            {couponPreview !== null && couponPreview.campaignDiscountTotal > 0 && (
+              <div className="flex justify-between text-[#5F9118] font-bold">
+                <span>ক্যাম্পেইন ছাড়</span>
+                <span>-{formatBdt(couponPreview.campaignDiscountTotal)}</span>
+              </div>
+            )}
             {couponPreview !== null && couponPreview.couponDiscount > 0 && (
               <div className="flex justify-between text-[#5F9118] font-bold">
                 <span>কুপন ছাড় ({couponPreview.couponCode})</span>
@@ -559,14 +571,24 @@ export function CheckoutForm({
             <div className="flex justify-between text-slate-600">
               <span>ডেলিভারি চার্জ</span>
               <span className="font-bold text-slate-800">
-                {formatBdt(couponPreview?.shippingFee ?? shippingFeePoisha)}
+                {couponPreview?.freeShippingApplied
+                  ? "ফ্রি"
+                  : formatBdt(shippingFeePoisha)}
               </span>
             </div>
             <div className="flex justify-between items-center text-base font-black text-slate-800 pt-3 border-t border-slate-100">
               <span>সর্বমোট প্রদেয়</span>
               <span className="text-lg text-[#5F9118]">
                 {formatBdt(
-                  couponPreview?.total ?? subtotal + shippingFeePoisha,
+                  couponPreview !== null
+                    ? Math.max(
+                        0,
+                        couponPreview.subtotal -
+                          couponPreview.campaignDiscountTotal -
+                          couponPreview.couponDiscount,
+                      ) +
+                        (couponPreview.freeShippingApplied ? 0 : shippingFeePoisha)
+                    : subtotal + shippingFeePoisha,
                 )}
               </span>
             </div>

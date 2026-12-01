@@ -18,7 +18,6 @@ import {
   brands,
   categories,
   productCategories,
-  productImages,
   products,
   reviews,
   variants,
@@ -32,12 +31,16 @@ export interface StoreProductCard {
   id: string;
   name: string;
   slug: string;
+  description: string | null;
   basePrice: number;
   salePrice: number | null;
   compareAtPrice: number | null;
   brandName: string | null;
   imageUrl: string | null;
   defaultVariantId: string | null;
+  totalStock: number;
+  avgRating: number;
+  reviewCount: number;
   createdAt: Date;
 }
 
@@ -51,25 +54,43 @@ export const getStoreHomeDataCached = unstable_cache(
             id: products.id,
             name: products.name,
             slug: products.slug,
+            description: products.description,
             basePrice: products.basePrice,
             salePrice: products.salePrice,
             compareAtPrice: products.compareAtPrice,
             brandName: brands.name,
             createdAt: products.createdAt,
             imageUrl: sql<string | null>`(
-              SELECT ${productImages.url}
-              FROM ${productImages}
-              WHERE ${productImages.productId} = ${products.id}
-              ORDER BY ${productImages.position} ASC
+              SELECT pi.url
+              FROM product_images pi
+              WHERE pi.product_id = products.id
+              ORDER BY pi.position ASC
               LIMIT 1
             )`,
             defaultVariantId: sql<string | null>`(
-              SELECT ${variants.id}
-              FROM ${variants}
-              WHERE ${variants.productId} = ${products.id}
-              ORDER BY ${variants.isDefault} DESC, ${variants.createdAt} ASC
+              SELECT v.id
+              FROM variants v
+              WHERE v.product_id = products.id
+              ORDER BY v.is_default DESC, v.created_at ASC
               LIMIT 1
             )`,
+            totalStock: sql<number>`CAST(COALESCE((
+              SELECT SUM(v.stock)
+              FROM variants v
+              WHERE v.product_id = products.id
+            ), 0) AS SIGNED)`,
+            avgRating: sql<number>`CAST(COALESCE((
+              SELECT AVG(r.rating)
+              FROM reviews r
+              WHERE r.product_id = products.id
+                AND r.status = 'approved'
+            ), 5) AS DOUBLE)`,
+            reviewCount: sql<number>`CAST(COALESCE((
+              SELECT COUNT(*)
+              FROM reviews r
+              WHERE r.product_id = products.id
+                AND r.status = 'approved'
+            ), 0) AS SIGNED)`,
           })
           .from(products)
           .leftJoin(brands, eq(products.brandId, brands.id))
@@ -87,23 +108,24 @@ export const getStoreHomeDataCached = unstable_cache(
             brandName: brands.name,
             createdAt: products.createdAt,
             imageUrl: sql<string | null>`(
-              SELECT ${productImages.url}
-              FROM ${productImages}
-              WHERE ${productImages.productId} = ${products.id}
-              ORDER BY ${productImages.position} ASC
+              SELECT pi.url
+              FROM product_images pi
+              WHERE pi.product_id = products.id
+              ORDER BY pi.position ASC
               LIMIT 1
             )`,
             defaultVariantId: sql<string | null>`(
-              SELECT ${variants.id}
-              FROM ${variants}
-              WHERE ${variants.productId} = ${products.id}
-              ORDER BY ${variants.isDefault} DESC, ${variants.createdAt} ASC
+              SELECT v.id
+              FROM variants v
+              WHERE v.product_id = products.id
+              ORDER BY v.is_default DESC, v.created_at ASC
               LIMIT 1
             )`,
             soldQty: sql<number>`CAST(COALESCE((
-              SELECT SUM(${orderItems.qty})
-              FROM ${orderItems}
-              WHERE ${orderItems.productId} = ${products.id}
+              SELECT SUM(oi.qty)
+              FROM order_items oi
+              INNER JOIN variants v ON v.id = oi.variant_id
+              WHERE v.product_id = products.id
             ), 0) AS SIGNED)`,
           })
           .from(products)
@@ -111,9 +133,10 @@ export const getStoreHomeDataCached = unstable_cache(
           .where(and(eq(products.status, "active"), isNull(products.deletedAt)))
           .orderBy(
             desc(sql`COALESCE((
-              SELECT SUM(${orderItems.qty})
-              FROM ${orderItems}
-              WHERE ${orderItems.productId} = ${products.id}
+              SELECT SUM(oi.qty)
+              FROM order_items oi
+              INNER JOIN variants v ON v.id = oi.variant_id
+              WHERE v.product_id = products.id
             ), 0)`),
             desc(products.createdAt),
           )
@@ -124,11 +147,11 @@ export const getStoreHomeDataCached = unstable_cache(
             name: categories.name,
             slug: categories.slug,
             imageUrl: sql<string | null>`(
-              SELECT ${productImages.url}
-              FROM ${productImages}
-              INNER JOIN ${productCategories} ON ${productCategories.productId} = ${productImages.productId}
-              WHERE ${productCategories.categoryId} = ${categories.id}
-              ORDER BY ${productImages.position} ASC
+              SELECT pi.url
+              FROM product_images pi
+              INNER JOIN product_categories pc ON pc.product_id = pi.product_id
+              WHERE pc.category_id = categories.id
+              ORDER BY pi.position ASC
               LIMIT 1
             )`,
           })
@@ -240,25 +263,43 @@ export async function listStoreProductsCursor(opts: {
       id: products.id,
       name: products.name,
       slug: products.slug,
+      description: products.description,
       basePrice: products.basePrice,
       salePrice: products.salePrice,
       compareAtPrice: products.compareAtPrice,
       brandName: brands.name,
       createdAt: products.createdAt,
       imageUrl: sql<string | null>`(
-        SELECT ${productImages.url}
-        FROM ${productImages}
-        WHERE ${productImages.productId} = ${products.id}
-        ORDER BY ${productImages.position} ASC
+        SELECT pi.url
+        FROM product_images pi
+        WHERE pi.product_id = products.id
+        ORDER BY pi.position ASC
         LIMIT 1
       )`,
       defaultVariantId: sql<string | null>`(
-        SELECT ${variants.id}
-        FROM ${variants}
-        WHERE ${variants.productId} = ${products.id}
-        ORDER BY ${variants.isDefault} DESC, ${variants.createdAt} ASC
+        SELECT v.id
+        FROM variants v
+        WHERE v.product_id = products.id
+        ORDER BY v.is_default DESC, v.created_at ASC
         LIMIT 1
       )`,
+      totalStock: sql<number>`CAST(COALESCE((
+        SELECT SUM(v.stock)
+        FROM variants v
+        WHERE v.product_id = products.id
+      ), 0) AS SIGNED)`,
+      avgRating: sql<number>`CAST(COALESCE((
+        SELECT AVG(r.rating)
+        FROM reviews r
+        WHERE r.product_id = products.id
+          AND r.status = 'approved'
+      ), 5) AS DOUBLE)`,
+      reviewCount: sql<number>`CAST(COALESCE((
+        SELECT COUNT(*)
+        FROM reviews r
+        WHERE r.product_id = products.id
+          AND r.status = 'approved'
+      ), 0) AS SIGNED)`,
     })
     .from(products)
     .leftJoin(brands, eq(products.brandId, brands.id))
@@ -307,18 +348,6 @@ export const getStoreProductBySlugCached = unstable_cache(
             isDefault: true,
           },
         },
-        reviews: {
-          where: eq(reviews.status, "approved"),
-          columns: {
-            id: true,
-            rating: true,
-            title: true,
-            body: true,
-            isVerified: true,
-            createdAt: true,
-          },
-          limit: 10,
-        },
       },
     });
 
@@ -326,37 +355,63 @@ export const getStoreProductBySlugCached = unstable_cache(
       return null;
     }
 
-    const related = await db
-      .select({
-        id: products.id,
-        name: products.name,
-        slug: products.slug,
-        basePrice: products.basePrice,
-        salePrice: products.salePrice,
-        compareAtPrice: products.compareAtPrice,
-        brandName: brands.name,
-        createdAt: products.createdAt,
-        imageUrl: sql<string | null>`(
-          SELECT ${productImages.url}
-          FROM ${productImages}
-          WHERE ${productImages.productId} = ${products.id}
-          ORDER BY ${productImages.position} ASC
-          LIMIT 1
-        )`,
-      })
-      .from(products)
-      .leftJoin(brands, eq(products.brandId, brands.id))
-      .where(
-        and(
-          eq(products.status, "active"),
-          isNull(products.deletedAt),
-          ne(products.id, product.id),
-        ),
-      )
-      .orderBy(desc(products.createdAt))
-      .limit(4);
+    const [productReviews, related] = await Promise.all([
+      db
+        .select({
+          id: reviews.id,
+          rating: reviews.rating,
+          title: reviews.title,
+          body: reviews.body,
+          isVerified: reviews.isVerified,
+          createdAt: reviews.createdAt,
+        })
+        .from(reviews)
+        .where(
+          and(
+            eq(reviews.productId, product.id),
+            eq(reviews.status, "approved"),
+          ),
+        )
+        .orderBy(desc(reviews.createdAt))
+        .limit(10),
+      db
+        .select({
+          id: products.id,
+          name: products.name,
+          slug: products.slug,
+          basePrice: products.basePrice,
+          salePrice: products.salePrice,
+          compareAtPrice: products.compareAtPrice,
+          brandName: brands.name,
+          createdAt: products.createdAt,
+          imageUrl: sql<string | null>`(
+            SELECT pi.url
+            FROM product_images pi
+            WHERE pi.product_id = products.id
+            ORDER BY pi.position ASC
+            LIMIT 1
+          )`,
+        })
+        .from(products)
+        .leftJoin(brands, eq(products.brandId, brands.id))
+        .where(
+          and(
+            eq(products.status, "active"),
+            isNull(products.deletedAt),
+            ne(products.id, product.id),
+          ),
+        )
+        .orderBy(desc(products.createdAt))
+        .limit(4),
+    ]);
 
-    return { product, related };
+    return {
+      product: {
+        ...product,
+        reviews: productReviews,
+      },
+      related,
+    };
   },
   ["store-pdp"],
   { tags: ["products"] },

@@ -25,27 +25,37 @@ export default async function StoreHomePage() {
   ]);
 
   return (
-    <div className="space-y-8 sm:space-y-12 w-full font-sans">
+    <div className="space-y-10 sm:space-y-12 w-full font-sans">
       <StoreHeroBanner
         slides={settings.heroSlides}
         sideTop={settings.heroSideTop}
         sideBottom={settings.heroSideBottom}
       />
 
-      <StoreCategorySection categories={rootCategories} />
+      <StoreCategorySection
+        categories={rootCategories}
+        title={settings.categorySectionTitle}
+        subtitle={settings.categorySectionSubtitle}
+      />
 
-      <StoreTopSelling products={topSelling} />
+      <StoreTopSelling
+        products={topSelling}
+        title={settings.topSellingTitle}
+      />
 
       <StoreProductSlider
-        title="সেরা ও বিশেষ অফার"
-        subtitle="গ্রাহকদের সবচেয়ে পছন্দের ট্রেন্ডিং পণ্যসমূহ"
+        title={settings.featuredSectionTitle}
+        subtitle={settings.featuredSectionSubtitle}
         products={featured}
         viewAllHref="/products"
       />
 
       <StoreTrustShowcase config={settings.trustSection} />
 
-      <StoreVideoGallery videos={settings.storeVideos} />
+      <StoreVideoGallery
+        videos={settings.storeVideos}
+        title={settings.videoGalleryTitle}
+      />
 
       <StoreCampaignBento
         config={settings.campaignBento}

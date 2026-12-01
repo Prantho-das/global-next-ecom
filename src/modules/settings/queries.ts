@@ -133,6 +133,13 @@ export interface SiteSettingsConfig {
   storeVideos: StoreVideoItem[];
   trustSection: TrustSectionConfig;
   campaignBento: CampaignBentoConfig;
+  searchPlaceholder: string;
+  categorySectionTitle: string;
+  categorySectionSubtitle: string;
+  topSellingTitle: string;
+  featuredSectionTitle: string;
+  featuredSectionSubtitle: string;
+  videoGalleryTitle: string;
 }
 
 export const DEFAULT_SITE_SETTINGS: SiteSettingsConfig = {
@@ -311,6 +318,13 @@ export const DEFAULT_SITE_SETTINGS: SiteSettingsConfig = {
     deliveryTitle: "দেশজুড়ে দ্রুততম হোম ডেলিভারি",
     deliverySubtitle: "ক্যাশ অন ডেলিভারি ও দ্রুত এক্সপ্রেস ডেলিভারি",
   },
+  searchPlaceholder: "খাঁটি মধু, সরিষার তেল, ঘি, বাদাম খুঁজুন...",
+  categorySectionTitle: "ক্যাটাগরি অনুযায়ী কেনাকাটা করুন",
+  categorySectionSubtitle: "আপনার পছন্দের প্রাকৃতিক অর্গানিক খাদ্যপণ্য বেছে নিন",
+  topSellingTitle: "জনপ্রিয় শীর্ষ বিক্রিত পণ্য",
+  featuredSectionTitle: "সেরা ও বিশেষ অফার",
+  featuredSectionSubtitle: "গ্রাহকদের সবচেয়ে পছন্দের ট্রেন্ডিং পণ্যসমূহ",
+  videoGalleryTitle: "ভিডিওতে দেখুন আমাদের পণ্যের প্রস্তুত প্রণালী ও গুণমান",
 };
 
 export const getSiteSettings = unstable_cache(

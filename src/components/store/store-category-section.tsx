@@ -15,8 +15,12 @@ export interface CategoryItem {
 
 export function StoreCategorySection({
   categories,
+  title = "ক্যাটাগরি অনুযায়ী কেনাকাটা করুন",
+  subtitle = "আপনার পছন্দের প্রাকৃতিক অর্গানিক খাদ্যপণ্য বেছে নিন",
 }: {
   categories: readonly CategoryItem[];
+  title?: string;
+  subtitle?: string;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -45,11 +49,11 @@ export function StoreCategorySection({
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-[#5F9118] animate-pulse" />
             <h2 className="text-base sm:text-xl lg:text-2xl font-black text-slate-800 tracking-tight">
-              ক্যাটাগরি অনুযায়ী কেনাকাটা করুন
+              {title}
             </h2>
           </div>
           <p className="text-xs sm:text-sm text-slate-500 mt-1">
-            আপনার পছন্দের প্রাকৃতিক অর্গানিক খাদ্যপণ্য বেছে নিন
+            {subtitle}
           </p>
         </div>
 

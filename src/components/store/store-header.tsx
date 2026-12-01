@@ -8,6 +8,7 @@ import type { FormEvent } from "react";
 
 import { openCartDrawer } from "@/components/store/cart-events";
 import {
+  ChevronDown,
   Heart,
   Menu,
   Phone,
@@ -29,6 +30,7 @@ export interface StoreHeaderProps {
   supportPhone?: string;
   logoUrl?: string;
   announcement?: string;
+  searchPlaceholder?: string;
   cartCount: number;
   categories: readonly StoreHeaderCategory[];
 }
@@ -39,6 +41,7 @@ export function StoreHeader({
   supportPhone = "01700000000",
   logoUrl = "",
   announcement,
+  searchPlaceholder = "খাঁটি মধু, সরিষার তেল, ঘি, বাদাম খুঁজুন...",
   cartCount,
   categories,
 }: StoreHeaderProps) {
@@ -46,7 +49,18 @@ export function StoreHeader({
   const [searchQuery, setSearchQuery] = useState("");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+  const [desktopSidebarOpen, setDesktopSidebarOpen] = useState(true);
   const resolvedLogo = logoUrl.trim() !== "" ? logoUrl : "/logo.png";
+
+  function handleToggleDesktopSidebar() {
+    const next = !desktopSidebarOpen;
+    setDesktopSidebarOpen(next);
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(
+        new CustomEvent("toggle-desktop-sidebar", { detail: { open: next } }),
+      );
+    }
+  }
 
   function handleSearch(e: FormEvent) {
     e.preventDefault();
@@ -59,10 +73,10 @@ export function StoreHeader({
 
   return (
     <>
-      <aside className="bg-[#F8DE9E] text-[#0F2920] py-1.5 px-3 sm:px-4 lg:px-6 text-xs font-medium border-b border-[#E8B65D]/40 z-40 relative w-full">
+      <aside className="bg-brand-surface text-brand-text py-1.5 px-3 sm:px-4 lg:px-6 text-xs font-medium border-b border-brand-gold/40 z-50 relative w-full">
         <div className="w-full flex justify-between items-center">
           <div className="flex items-center gap-2">
-            <span className="inline-block w-2 h-2 rounded-full bg-[#5F9118] animate-pulse" />
+            <span className="inline-block w-2 h-2 rounded-full bg-brand-green animate-pulse" />
             <span className="truncate">
               {announcement ||
                 "সারাদেশে ক্যাশ অন ডেলিভারি | ১০০% প্রাকৃতিক খাঁটি খাদ্য গ্যারান্টি"}
@@ -71,15 +85,15 @@ export function StoreHeader({
           <div className="hidden md:flex items-center gap-4 text-xs font-semibold shrink-0">
             <Link
               href="/track"
-              className="hover:text-[#5F9118] flex items-center gap-1 transition-colors"
+              className="hover:text-brand-green flex items-center gap-1 transition-colors"
             >
-              <Truck className="w-3.5 h-3.5 text-[#5F9118]" />
+              <Truck className="w-3.5 h-3.5 text-brand-green" />
               <span>অর্ডার ট্র্যাক</span>
             </Link>
             <span>•</span>
             <Link
               href="/products"
-              className="hover:text-[#5F9118] flex items-center gap-1 transition-colors"
+              className="hover:text-brand-green flex items-center gap-1 transition-colors"
             >
               <span>সকল পণ্য</span>
             </Link>
@@ -89,40 +103,26 @@ export function StoreHeader({
         </div>
       </aside>
 
-      <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md shadow-xs border-b border-slate-100 w-full">
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md shadow-xs w-full">
         <div className="w-full px-3 sm:px-4 lg:px-6 h-14 sm:h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-2.5 shrink-0">
-            <button
-              type="button"
-              onClick={() => {
-                if (typeof window !== "undefined") {
-                  window.dispatchEvent(
-                    new CustomEvent("toggle-mobile-sidebar", {
-                      detail: { open: true },
-                    }),
-                  );
-                }
-              }}
-              className="xl:hidden p-2 rounded-xl text-slate-700 hover:bg-slate-100 border border-slate-200 transition-all cursor-pointer"
-              aria-label="ক্যাটাগরি মেনু"
+            <Link
+              href="/"
+              className="flex items-center gap-2 sm:gap-2.5 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green rounded-default p-1"
             >
-              <Menu className="w-5 h-5 text-[#5F9118]" />
-            </button>
-
-            <Link href="/" className="flex items-center gap-2 sm:gap-2.5 group">
               <Image
                 src={resolvedLogo}
                 alt={siteName}
-                width={40}
-                height={40}
-                className="h-9 sm:h-10 w-auto object-contain group-hover:scale-105 transition-transform"
+                width={44}
+                height={44}
+                className="h-9 sm:h-11 w-auto object-contain group-hover:scale-105 transition-transform duration-200"
                 priority
               />
               <div>
-                <span className="block text-lg sm:text-xl font-black tracking-tight text-[#0F2920] group-hover:text-[#5F9118] transition-colors leading-none font-serif">
+                <span className="block text-lg sm:text-xl font-black tracking-tight text-brand-text group-hover:text-brand-green transition-colors leading-none font-serif">
                   {siteName}
                 </span>
-                <span className="block text-[9px] sm:text-[10px] font-semibold text-[#637381] tracking-wider uppercase mt-0.5 line-clamp-1 max-w-[160px] sm:max-w-none">
+                <span className="block text-[9px] sm:text-[10px] font-semibold text-brand-muted tracking-wider uppercase mt-0.5 line-clamp-1 max-w-[160px] sm:max-w-none">
                   {tagline}
                 </span>
               </div>
@@ -138,10 +138,10 @@ export function StoreHeader({
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="খাঁটি মধু, সরিষার তেল, ঘি, বাদাম খুঁজুন..."
-                className="w-full pl-10 pr-4 py-2 rounded-lg border border-slate-200 text-sm text-[#0F2920] placeholder-slate-400 focus:outline-none focus:border-[#5F9118] focus:ring-2 focus:ring-[#5F9118]/20 transition-all bg-slate-50/50"
+                placeholder={searchPlaceholder}
+                className="w-full pl-10 pr-4 py-2 rounded-default border border-brand-border text-sm text-brand-text placeholder-brand-muted focus:outline-none focus:border-brand-green focus:ring-2 focus:ring-brand-green/20 transition-all duration-150 shadow-inner"
               />
-              <Search className="absolute left-3 top-2.5 w-4 h-4 text-slate-400 pointer-events-none" />
+              <Search className="absolute left-3.5 top-2.5 w-4 h-4 text-brand-muted pointer-events-none" />
             </div>
           </form>
 
@@ -149,89 +149,143 @@ export function StoreHeader({
             <button
               type="button"
               onClick={() => setMobileSearchOpen(!mobileSearchOpen)}
-              className="p-2 rounded-xl text-slate-700 hover:bg-slate-100 border border-slate-200 transition-all"
-              aria-label="সার্চ অপশন"
+              className="p-2 rounded-xl text-slate-700 hover:bg-slate-100 border border-slate-200 cursor-pointer active:scale-95 transition-all"
+              aria-label="অনুসন্ধান খুলুন"
+              title="অনুসন্ধান"
             >
               <Search className="w-5 h-5 text-slate-700" />
             </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                if (typeof window !== "undefined") {
+                  window.dispatchEvent(
+                    new CustomEvent("toggle-mobile-sidebar", {
+                      detail: { open: true },
+                    }),
+                  );
+                }
+              }}
+              className="p-2 rounded-xl text-brand-text hover:bg-slate-100 border border-slate-200 cursor-pointer active:scale-95 transition-all"
+              aria-label="ক্যাটাগরি মেনু খুলুন"
+              title="ক্যাটাগরি মেনু"
+            >
+              <Menu className="w-5 h-5 text-[#5F9118]" />
+            </button>
           </div>
 
-          <div className="hidden md:flex items-center gap-3 shrink-0">
+          <div className="hidden md:flex items-center gap-2.5 sm:gap-3 shrink-0">
             <a
               href={`tel:${supportPhone}`}
-              className="hidden lg:inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F2920] border border-slate-200 hover:border-[#5F9118] px-3.5 py-2 rounded-lg hover:bg-slate-50 transition-colors"
+              className="hidden lg:inline-flex items-center gap-1.5 text-xs font-semibold text-brand-text border border-brand-border/40 hover:border-brand-green px-3.5 py-2 rounded-default hover:bg-brand-surface/20 transition-colors"
             >
-              <Phone className="w-3.5 h-3.5 text-[#5F9118]" />
+              <Phone className="w-3.5 h-3.5 text-brand-green" />
               অর্ডার সহায়তা
             </a>
 
             <Link
               href="/track"
-              className="inline-flex items-center justify-center w-10 h-10 rounded-lg border border-slate-200 hover:border-[#5F9118] text-slate-700 hover:text-[#5F9118] hover:bg-slate-50 transition-colors"
+              className="inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-default border border-slate-200 hover:border-brand-green text-slate-700 hover:text-brand-green hover:bg-brand-green/5 transition-colors"
               title="অর্ডার ট্র্যাক করুন"
             >
-              <Truck className="w-4.5 h-4.5" />
+              <Truck className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
             </Link>
 
             <Link
               href="/products"
-              className="inline-flex items-center justify-center w-10 h-10 rounded-lg border border-slate-200 hover:border-[#5F9118] text-slate-700 hover:text-[#5F9118] hover:bg-slate-50 transition-colors"
+              className="inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-default border border-slate-200 hover:border-brand-green text-slate-700 hover:text-red-500 hover:bg-red-50/50 transition-colors"
               title="সকল পণ্যসমূহ"
             >
-              <Heart className="w-4.5 h-4.5" />
+              <Heart className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
             </Link>
 
             <button
               type="button"
               onClick={openCartDrawer}
-              className="relative inline-flex items-center justify-center gap-2 bg-[#5F9118] hover:bg-[#487D12] text-white px-4 py-2 rounded-lg font-bold text-sm shadow-xs transition-all active:scale-95"
+              className="relative inline-flex items-center gap-2 bg-[#5F9118] hover:bg-[#487D12] active:bg-[#31620D] text-white font-semibold px-4 py-2 rounded-default shadow-card-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#5F9118] transition-all duration-200 text-sm cursor-pointer"
             >
-              <ShoppingBag className="w-4.5 h-4.5" />
-              <span>ব্যাগ</span>
-              {cartCount > 0 && (
-                <span className="w-5 h-5 rounded-full bg-[#E8B65D] text-[#0F2920] text-xs font-black flex items-center justify-center">
-                  {cartCount}
-                </span>
-              )}
+              <ShoppingBag className="w-4 h-4" />
+              <span className="hidden sm:inline">ব্যাগ</span>
+              <span className="w-4.5 h-4.5 flex items-center justify-center rounded-full bg-[#E8B65D] text-[#0F2920] text-xs font-bold px-1">
+                {cartCount}
+              </span>
             </button>
           </div>
         </div>
 
         {mobileSearchOpen && (
-          <div className="md:hidden px-3 pb-3 pt-1 border-t border-slate-100 bg-white">
+          <div className="md:hidden px-3.5 pb-3 pt-1 border-t border-slate-100 bg-white">
             <form onSubmit={handleSearch} className="relative w-full">
               <input
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="পণ্য খুঁজুন..."
+                placeholder={searchPlaceholder}
                 autoFocus
-                className="w-full pl-9 pr-4 py-2 rounded-lg border border-slate-200 text-sm text-[#0F2920] placeholder-slate-400 focus:outline-none focus:border-[#5F9118]"
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-xs text-brand-text placeholder-slate-400 focus:outline-none focus:border-brand-green focus:ring-2 focus:ring-brand-green/20 transition-all bg-slate-50"
               />
-              <Search className="absolute left-3 top-2.5 w-4 h-4 text-slate-400" />
+              <Search className="absolute left-3.5 top-3 w-4 h-4 text-slate-400 pointer-events-none" />
             </form>
           </div>
         )}
 
-        <nav className="hidden md:block bg-slate-50/80 border-t border-slate-100">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-1 overflow-x-auto py-2 scrollbar-none text-xs font-bold text-slate-700">
-            <Link
-              href="/products"
-              className="px-3 py-1.5 rounded-md hover:bg-white hover:text-[#5F9118] transition-colors shrink-0 flex items-center gap-1 text-[#5F9118]"
+        <div className="hidden md:block bg-white border-t border-b border-slate-200 text-sm font-semibold text-slate-700 shadow-2xs">
+          <div className="w-full pr-3 sm:pr-6 flex items-stretch justify-between">
+            <button
+              type="button"
+              onClick={handleToggleDesktopSidebar}
+              className="hidden xl:flex w-64 bg-[#5F9118] hover:bg-[#487D12] active:bg-[#31620D] text-white px-4 h-full min-h-[48px] items-center justify-between cursor-pointer shrink-0 font-bold transition-all select-none"
+              aria-label="Toggle categories menu"
+              title={
+                desktopSidebarOpen
+                  ? "ক্যাটাগরি মেনু বন্ধ করুন"
+                  : "ক্যাটাগরি মেনু খুলুন"
+              }
             >
-              সকল পণ্য
-            </Link>
-            {categories.map((cat) => (
+              <div className="flex items-center gap-2.5">
+                <Menu className="w-5 h-5 text-white" />
+                <span className="text-[14px] font-bold tracking-wide">
+                  সকল ক্যাটাগরি
+                </span>
+              </div>
+              <ChevronDown
+                className={`w-4 h-4 ml-2 text-white/90 transition-transform duration-200 ${
+                  desktopSidebarOpen ? "rotate-180" : ""
+                }`}
+              />
+            </button>
+
+            <nav className="flex items-center md:justify-center xl:justify-start gap-4 sm:gap-6 px-4 xl:px-0 xl:ml-6 flex-1 font-semibold text-[13px] tracking-wide text-slate-700 overflow-x-auto scrollbar-none">
               <Link
-                key={cat.id}
-                href={`/products?category=${encodeURIComponent(cat.slug)}`}
-                className="px-3 py-1.5 rounded-md hover:bg-white hover:text-[#5F9118] transition-colors shrink-0"
+                href="/products"
+                className="hover:text-[#5F9118] transition-colors h-full min-h-[48px] flex items-center text-[13px] font-bold shrink-0"
               >
-                {cat.name}
+                সকল পণ্য
               </Link>
-            ))}
+              {categories.map((cat) => (
+                <Link
+                  key={cat.id}
+                  href={`/products?category=${encodeURIComponent(cat.slug)}`}
+                  className="hover:text-[#5F9118] transition-colors h-full min-h-[48px] flex items-center text-[13px] font-bold shrink-0"
+                >
+                  {cat.name}
+                </Link>
+              ))}
+              <Link
+                href="/track"
+                className="hover:text-[#5F9118] transition-colors h-full min-h-[48px] flex items-center text-[13px] font-bold shrink-0"
+              >
+                অর্ডার ট্র্যাকিং
+              </Link>
+            </nav>
+
+            <div className="hidden lg:flex items-center gap-2 text-xs font-bold text-[#0F2920] shrink-0">
+              <Phone className="w-3.5 h-3.5 text-[#5F9118]" />
+              <span>{supportPhone}</span>
+            </div>
           </div>
-        </nav>
+        </div>
       </header>
 
       {mobileMenuOpen && (

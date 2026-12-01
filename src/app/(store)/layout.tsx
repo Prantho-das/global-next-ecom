@@ -78,13 +78,14 @@ export default async function StoreLayout({
   }));
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FBFDFB] text-[#0F2920] font-sans antialiased selection:bg-[#E8B65D] selection:text-[#0F2920] w-full">
+    <div className="min-h-screen flex flex-col bg-[#ffffff] text-[#1e293b] font-sans antialiased selection:bg-[#E8B65D] selection:text-[#0F2920] w-full">
       <StoreHeader
         siteName={settings.siteName}
         tagline={settings.tagline}
         supportPhone={settings.supportPhone}
         logoUrl={settings.logoUrl}
         announcement={topBannerText}
+        searchPlaceholder={settings.searchPlaceholder}
         cartCount={cartCount}
         categories={headerCategories}
       />
@@ -96,7 +97,7 @@ export default async function StoreLayout({
           supportPhone={settings.supportPhone}
         />
 
-        <main className="flex-1 flex flex-col gap-4 sm:gap-6 min-w-0 overflow-x-hidden px-3 sm:px-4 lg:px-6 pt-4 sm:pt-5 lg:pt-6 pb-12">
+        <main className="flex-1 flex flex-col gap-4 sm:gap-6 min-w-0 overflow-x-hidden px-3 sm:px-4 lg:px-6 pt-4 sm:pt-5 lg:pt-6 pb-6">
           {children}
         </main>
       </div>

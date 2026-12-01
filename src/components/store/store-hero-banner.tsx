@@ -41,7 +41,7 @@ export function StoreHeroBanner({
   return (
     <section className="w-full mb-4 font-sans">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5 items-stretch w-full">
-        <div className="lg:col-span-8 relative group rounded-2xl overflow-hidden shadow-card-sm border border-slate-200/80 bg-gray-100 flex items-center h-[210px] sm:h-[300px] md:h-[360px] lg:h-[400px]">
+        <div className="lg:col-span-8 relative group rounded-2xl overflow-hidden shadow-card-sm border border-brand-border/20 bg-gray-100 flex items-center h-[210px] sm:h-[300px] md:h-[360px] lg:h-[400px]">
           <div className="relative w-full h-full overflow-hidden">
             {slides.map((slide, index) => (
               <div

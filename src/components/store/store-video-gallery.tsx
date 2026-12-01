@@ -9,8 +9,10 @@ import type { StoreVideoItem } from "@/modules/settings/queries";
 
 export function StoreVideoGallery({
   videos,
+  title = "ভিডিওতে দেখুন আমাদের পণ্যের প্রস্তুত প্রণালী ও গুণমান",
 }: {
   videos: readonly StoreVideoItem[];
+  title?: string;
 }) {
   const [activeVideo, setActiveVideo] = useState<StoreVideoItem | null>(null);
 
@@ -26,7 +28,7 @@ export function StoreVideoGallery({
           </span>
         </div>
         <h2 className="text-lg sm:text-2xl font-black text-slate-800 tracking-tight">
-          ভিডিওতে দেখুন আমাদের পণ্যের প্রস্তুত প্রণালী ও গুণমান
+          {title}
         </h2>
         <div className="w-16 h-1 bg-[#5F9118] mx-auto mt-2 rounded-full" />
       </div>

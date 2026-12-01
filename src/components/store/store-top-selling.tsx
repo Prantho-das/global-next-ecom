@@ -25,8 +25,10 @@ export interface TopSellingItem {
 
 export function StoreTopSelling({
   products,
+  title = "জনপ্রিয় শীর্ষ বিক্রিত পণ্য",
 }: {
   products: readonly TopSellingItem[];
+  title?: string;
 }) {
   const router = useRouter();
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -63,7 +65,7 @@ export function StoreTopSelling({
           id="top-selling-heading"
           className="text-lg sm:text-2xl font-black text-slate-800 tracking-tight"
         >
-          জনপ্রিয় শীর্ষ বিক্রিত পণ্য
+          {title}
         </h2>
         <div className="w-16 h-1 bg-[#5F9118] mx-auto mt-2 rounded-full" />
       </div>

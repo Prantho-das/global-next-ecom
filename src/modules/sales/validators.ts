@@ -33,7 +33,12 @@ export const checkoutSchema = z.object({
   line: z.string().trim().min(5, "Street address is required").max(300),
   note: z.string().trim().max(300).optional(),
   couponCode: z.string().trim().max(40).optional(),
-  otpCode: z.string().trim().regex(/^\d{6}$/, "6-digit OTP is required"),
+  otpCode: z
+    .string()
+    .trim()
+    .regex(/^\d{6}$/, "6-digit OTP is required")
+    .optional()
+    .or(z.literal("")),
   idempotencyKey: z.string().min(8).max(120),
 });
 

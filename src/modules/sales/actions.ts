@@ -297,8 +297,18 @@ export const placeCodOrderAction = createAction({
   rateLimit: { key: "checkout", limit: 10, windowSec: 60 },
   revalidateTags: ["products", "cart"],
   handler: async (input, ctx) => {
-    await enforceOtpRateLimits(input.phone, ctx.ip);
-    await verifyOtpCode(input.phone, "checkout_verify", input.otpCode);
+    const siteSettings = await getSiteSettings();
+    if (!siteSettings.guestCheckoutEnabled && ctx.userId === null) {
+      throw new AppError("UNAUTHORIZED", "Login required for checkout");
+    }
+    if (siteSettings.requirePhoneOtp) {
+      const otp = input.otpCode?.trim() ?? "";
+      if (!/^\d{6}$/.test(otp)) {
+        throw new AppError("VALIDATION", "6-digit OTP is required");
+      }
+      await enforceOtpRateLimits(input.phone, ctx.ip);
+      await verifyOtpCode(input.phone, "checkout_verify", otp);
+    }
 
     const db = getDb();
     const cartId = await resolveActiveCartId(ctx.userId);
@@ -328,14 +338,16 @@ export const placeCodOrderAction = createAction({
         });
       }
 
-      const [pricingCtx, couponInput, shippingCfg, siteSettings] = await Promise.all([
+      const [pricingCtx, couponInput, shippingCfg] = await Promise.all([
         getActivePricingContext(),
         input.couponCode !== undefined && input.couponCode !== ""
           ? getCouponInputByCode(input.couponCode, ctx.userId)
           : Promise.resolve(null),
         getAllShippingConfig(),
-        getSiteSettings(),
       ]);
+
+      let finalTotal = 0;
+      let finalOrderNumber = "";
 
       if (
         input.couponCode !== undefined &&
@@ -491,11 +503,38 @@ export const placeCodOrderAction = createAction({
               shippingFee: selectedShippingFee,
             });
 
+            if (
+              siteSettings.minOrderAmount > 0 &&
+              breakdown.subtotal < siteSettings.minOrderAmount * 100
+            ) {
+              throw new AppError(
+                "VALIDATION",
+                `Minimum order amount is ৳${siteSettings.minOrderAmount}`,
+              );
+            }
+            if (
+              siteSettings.maxCodAmount > 0 &&
+              breakdown.total > siteSettings.maxCodAmount * 100
+            ) {
+              throw new AppError(
+                "VALIDATION",
+                `Maximum COD order amount is ৳${siteSettings.maxCodAmount}`,
+              );
+            }
+
+            const prefix = siteSettings.orderPrefix.trim() || "ORD";
+            const orderNumber = orderData.orderNumber.replace(/^ORD-/, `${prefix}-`);
+            const orderStatus = siteSettings.autoConfirmOrders
+              ? "confirmed"
+              : "pending";
+            finalTotal = breakdown.total;
+            finalOrderNumber = orderNumber;
+
             await tx.insert(orders).values({
               id: orderData.orderId,
-              number: orderData.orderNumber,
+              number: orderNumber,
               customerId,
-              status: "pending",
+              status: orderStatus,
               paymentStatus: "pending",
               subtotal: breakdown.subtotal,
               discountTotal:
@@ -539,9 +578,11 @@ export const placeCodOrderAction = createAction({
               id: randomUUID(),
               orderId: orderData.orderId,
               fromStatus: null,
-              toStatus: "pending",
+              toStatus: orderStatus,
               actor: ctx.userId ?? normalizedPhone,
-              note: "COD order placed",
+              note: siteSettings.autoConfirmOrders
+                ? "COD order placed & auto-confirmed"
+                : "COD order placed",
             });
             await tx.insert(payments).values({
               id: randomUUID(),
@@ -559,6 +600,13 @@ export const placeCodOrderAction = createAction({
         DEFAULT_FLAT_SHIPPING_POISHA,
       );
 
+      const effectiveOrderNumber = result.idempotentReplay
+        ? result.orderNumber
+        : finalOrderNumber || result.orderNumber;
+      const effectiveTotal = result.idempotentReplay
+        ? result.total
+        : finalTotal || result.total;
+
       if (!result.idempotentReplay) {
         await tx
           .update(carts)
@@ -570,16 +618,16 @@ export const placeCodOrderAction = createAction({
           phone: normalizedPhone,
           vars: {
             name: input.name,
-            orderNumber: result.orderNumber,
-            total: result.total,
+            orderNumber: effectiveOrderNumber,
+            total: effectiveTotal,
           },
         });
         void sendServerConversionEvent(
           {
             eventName: "Purchase",
             eventId: input.idempotencyKey,
-            orderId: result.orderNumber,
-            valueMajor: result.total / 100,
+            orderId: effectiveOrderNumber,
+            valueMajor: effectiveTotal / 100,
             numItems: cartLines.reduce((sum, l) => sum + l.qty, 0),
             contentIds: cartLines.map((l) => l.variantId),
             userData: {
@@ -594,7 +642,11 @@ export const placeCodOrderAction = createAction({
         );
       }
 
-      return result;
+      return {
+        ...result,
+        orderNumber: effectiveOrderNumber,
+        total: effectiveTotal,
+      };
     });
   },
 });
