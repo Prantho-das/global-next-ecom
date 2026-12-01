@@ -48,6 +48,12 @@ const eslintConfig = [
       "@next/next/no-img-element": "off",
     },
   },
+  {
+    files: ["server.js"],
+    rules: {
+      "@typescript-eslint/no-require-imports": "off",
+    },
+  },
 ];
 
 export default eslintConfig;
