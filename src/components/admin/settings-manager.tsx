@@ -1279,6 +1279,13 @@ export function SettingsManager({
                   storeVideos: cfg.storeVideos,
                   trustSection: cfg.trustSection,
                   campaignBento: cfg.campaignBento,
+                  searchPlaceholder: cfg.searchPlaceholder,
+                  categorySectionTitle: cfg.categorySectionTitle,
+                  categorySectionSubtitle: cfg.categorySectionSubtitle,
+                  topSellingTitle: cfg.topSellingTitle,
+                  featuredSectionTitle: cfg.featuredSectionTitle,
+                  featuredSectionSubtitle: cfg.featuredSectionSubtitle,
+                  videoGalleryTitle: cfg.videoGalleryTitle,
                 });
               }}
               className="space-y-6"
@@ -1599,6 +1606,97 @@ export function SettingsManager({
                             mainImg: e.target.value,
                           },
                         })
+                      }
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-3 pt-4 border-t border-slate-100">
+                <div className="text-xs font-bold uppercase text-slate-500">
+                  Section Headings & Search Placeholder
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className={LABEL_CLS}>Search Placeholder</label>
+                    <input
+                      type="text"
+                      className={INPUT_CLS}
+                      value={cfg.searchPlaceholder}
+                      onChange={(e) =>
+                        setCfg({ ...cfg, searchPlaceholder: e.target.value })
+                      }
+                    />
+                  </div>
+                  <div>
+                    <label className={LABEL_CLS}>Category Section Title</label>
+                    <input
+                      type="text"
+                      className={INPUT_CLS}
+                      value={cfg.categorySectionTitle}
+                      onChange={(e) =>
+                        setCfg({ ...cfg, categorySectionTitle: e.target.value })
+                      }
+                    />
+                  </div>
+                  <div>
+                    <label className={LABEL_CLS}>Category Section Subtitle</label>
+                    <input
+                      type="text"
+                      className={INPUT_CLS}
+                      value={cfg.categorySectionSubtitle}
+                      onChange={(e) =>
+                        setCfg({
+                          ...cfg,
+                          categorySectionSubtitle: e.target.value,
+                        })
+                      }
+                    />
+                  </div>
+                  <div>
+                    <label className={LABEL_CLS}>Top Selling Title</label>
+                    <input
+                      type="text"
+                      className={INPUT_CLS}
+                      value={cfg.topSellingTitle}
+                      onChange={(e) =>
+                        setCfg({ ...cfg, topSellingTitle: e.target.value })
+                      }
+                    />
+                  </div>
+                  <div>
+                    <label className={LABEL_CLS}>Featured Slider Title</label>
+                    <input
+                      type="text"
+                      className={INPUT_CLS}
+                      value={cfg.featuredSectionTitle}
+                      onChange={(e) =>
+                        setCfg({ ...cfg, featuredSectionTitle: e.target.value })
+                      }
+                    />
+                  </div>
+                  <div>
+                    <label className={LABEL_CLS}>Featured Slider Subtitle</label>
+                    <input
+                      type="text"
+                      className={INPUT_CLS}
+                      value={cfg.featuredSectionSubtitle}
+                      onChange={(e) =>
+                        setCfg({
+                          ...cfg,
+                          featuredSectionSubtitle: e.target.value,
+                        })
+                      }
+                    />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className={LABEL_CLS}>Video Gallery Title</label>
+                    <input
+                      type="text"
+                      className={INPUT_CLS}
+                      value={cfg.videoGalleryTitle}
+                      onChange={(e) =>
+                        setCfg({ ...cfg, videoGalleryTitle: e.target.value })
                       }
                     />
                   </div>
