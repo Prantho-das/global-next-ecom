@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
 
+import { SearchableSelect } from "@/components/ui/searchable-select";
 import { upsertCourierProviderAction } from "@/modules/courier/actions";
 import { updateFraudRuleAction } from "@/modules/fraud/actions";
 import { upsertPaymentProviderAction } from "@/modules/payment/actions";
@@ -31,7 +32,6 @@ export interface SettingsManagerProps {
 
 type SettingsTab =
   | "general"
-  | "storefront"
   | "seo"
   | "tracking"
   | "checkout"
@@ -42,7 +42,6 @@ type SettingsTab =
 
 const TABS: ReadonlyArray<{ id: SettingsTab; label: string; icon: string }> = [
   { id: "general", label: "General", icon: "ti-building-store" },
-  { id: "storefront", label: "Storefront", icon: "ti-layout-dashboard" },
   { id: "seo", label: "SEO & Meta", icon: "ti-world" },
   { id: "tracking", label: "Pixels & Analytics", icon: "ti-chart-dots" },
   { id: "checkout", label: "Checkout & Tax", icon: "ti-shopping-cart" },
@@ -379,14 +378,14 @@ export function SettingsManager({
                 </div>
                 <div>
                   <label className={LABEL_CLS}>Currency</label>
-                  <select
-                    className={INPUT_CLS}
+                  <SearchableSelect
                     value={cfg.currency}
-                    onChange={(e) => setCfg({ ...cfg, currency: e.target.value })}
-                  >
-                    <option value="BDT">BDT (৳)</option>
-                    <option value="USD">USD ($)</option>
-                  </select>
+                    onChange={(val) => setCfg({ ...cfg, currency: val })}
+                    options={[
+                      { value: "BDT", label: "BDT (৳)" },
+                      { value: "USD", label: "USD ($)" },
+                    ]}
+                  />
                 </div>
                 <div>
                   <label className={LABEL_CLS}>Timezone</label>
@@ -712,6 +711,7 @@ export function SettingsManager({
                   insideDhakaFee: cfg.insideDhakaFee,
                   outsideDhakaFee: cfg.outsideDhakaFee,
                   defaultCountry: cfg.defaultCountry,
+                  pdpDirectCheckout: cfg.pdpDirectCheckout,
                 });
               }}
               className="space-y-4 max-w-2xl"
@@ -746,6 +746,16 @@ export function SettingsManager({
                     }
                   />
                   <span>Auto-Confirm Paid Orders</span>
+                </label>
+                <label className="inline-flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={cfg.pdpDirectCheckout}
+                    onChange={(e) =>
+                      setCfg({ ...cfg, pdpDirectCheckout: e.target.checked })
+                    }
+                  />
+                  <span>Product Page (PDP) Direct Checkout Form</span>
                 </label>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -814,19 +824,19 @@ export function SettingsManager({
                 </div>
                 <div>
                   <label className={LABEL_CLS}>Checkout Shipping Mode</label>
-                  <select
-                    className={INPUT_CLS}
+                  <SearchableSelect
                     value={cfg.shippingMode}
-                    onChange={(e) =>
+                    onChange={(val) =>
                       setCfg({
                         ...cfg,
-                        shippingMode: e.target.value as "simple" | "advanced",
+                        shippingMode: val as "simple" | "advanced",
                       })
                     }
-                  >
-                    <option value="simple">Simple (Inside / Outside Dhaka)</option>
-                    <option value="advanced">Advanced (Country / State / Area)</option>
-                  </select>
+                    options={[
+                      { value: "simple", label: "Simple (Inside / Outside Dhaka)" },
+                      { value: "advanced", label: "Advanced (Country / State / Area)" },
+                    ]}
+                  />
                 </div>
                 <div>
                   <label className={LABEL_CLS}>Default Country</label>
@@ -895,24 +905,20 @@ export function SettingsManager({
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className={LABEL_CLS}>Gateway</label>
-                    <select
-                      className={INPUT_CLS}
+                    <SearchableSelect
                       value={payCode}
-                      onChange={(e) =>
+                      onChange={(val) =>
                         setPayCode(
-                          e.target.value as
-                            | "cod"
-                            | "sslcommerz"
-                            | "bkash"
-                            | "nagad",
+                          val as "cod" | "sslcommerz" | "bkash" | "nagad",
                         )
                       }
-                    >
-                      <option value="cod">Cash on Delivery (COD)</option>
-                      <option value="sslcommerz">SSLCommerz</option>
-                      <option value="bkash">bKash</option>
-                      <option value="nagad">Nagad</option>
-                    </select>
+                      options={[
+                        { value: "cod", label: "Cash on Delivery (COD)" },
+                        { value: "sslcommerz", label: "SSLCommerz" },
+                        { value: "bkash", label: "bKash" },
+                        { value: "nagad", label: "Nagad" },
+                      ]}
+                    />
                   </div>
                   <div>
                     <label className={LABEL_CLS}>Display Name</label>
@@ -1009,32 +1015,30 @@ export function SettingsManager({
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className={LABEL_CLS}>Courier Partner</label>
-                    <select
-                      className={INPUT_CLS}
+                    <SearchableSelect
                       value={courCode}
-                      onChange={(e) =>
-                        setCourCode(
-                          e.target.value as "steadfast" | "pathao" | "redx",
-                        )
+                      onChange={(val) =>
+                        setCourCode(val as "steadfast" | "pathao" | "redx")
                       }
-                    >
-                      <option value="steadfast">Steadfast</option>
-                      <option value="pathao">Pathao</option>
-                      <option value="redx">RedX</option>
-                    </select>
+                      options={[
+                        { value: "steadfast", label: "Steadfast" },
+                        { value: "pathao", label: "Pathao" },
+                        { value: "redx", label: "RedX" },
+                      ]}
+                    />
                   </div>
                   <div>
                     <label className={LABEL_CLS}>Status</label>
-                    <select
-                      className={INPUT_CLS}
+                    <SearchableSelect
                       value={courStatus}
-                      onChange={(e) =>
-                        setCourStatus(e.target.value as "active" | "inactive")
+                      onChange={(val) =>
+                        setCourStatus(val as "active" | "inactive")
                       }
-                    >
-                      <option value="active">Active</option>
-                      <option value="inactive">Inactive</option>
-                    </select>
+                      options={[
+                        { value: "active", label: "Active" },
+                        { value: "inactive", label: "Inactive" },
+                      ]}
+                    />
                   </div>
                 </div>
                 <div>
@@ -1151,17 +1155,15 @@ export function SettingsManager({
                 </div>
                 <div>
                   <label className={LABEL_CLS}>BD SMS Provider</label>
-                  <select
-                    className={INPUT_CLS}
+                  <SearchableSelect
                     value={cfg.smsProvider}
-                    onChange={(e) =>
-                      setCfg({ ...cfg, smsProvider: e.target.value })
-                    }
-                  >
-                    <option value="sslwireless">SSL Wireless</option>
-                    <option value="bulksmsbd">BulkSMSBD</option>
-                    <option value="elitbuzz">Elitbuzz</option>
-                  </select>
+                    onChange={(val) => setCfg({ ...cfg, smsProvider: val })}
+                    options={[
+                      { value: "sslwireless", label: "SSL Wireless" },
+                      { value: "bulksmsbd", label: "BulkSMSBD" },
+                      { value: "elitbuzz", label: "Elitbuzz" },
+                    ]}
+                  />
                 </div>
                 <div>
                   <label className={LABEL_CLS}>SMS Sender ID</label>
@@ -1268,450 +1270,6 @@ export function SettingsManager({
             </div>
           )}
 
-          {tab === "storefront" && (
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                void saveGroup("storefront", {
-                  heroSlides: cfg.heroSlides,
-                  heroSideTop: cfg.heroSideTop,
-                  heroSideBottom: cfg.heroSideBottom,
-                  storeVideos: cfg.storeVideos,
-                  trustSection: cfg.trustSection,
-                  campaignBento: cfg.campaignBento,
-                  searchPlaceholder: cfg.searchPlaceholder,
-                  categorySectionTitle: cfg.categorySectionTitle,
-                  categorySectionSubtitle: cfg.categorySectionSubtitle,
-                  topSellingTitle: cfg.topSellingTitle,
-                  featuredSectionTitle: cfg.featuredSectionTitle,
-                  featuredSectionSubtitle: cfg.featuredSectionSubtitle,
-                  videoGalleryTitle: cfg.videoGalleryTitle,
-                });
-              }}
-              className="space-y-6"
-            >
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <div className="text-xs font-bold uppercase text-slate-500">
-                    Hero Banner Slides
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setCfg((prev) => ({
-                        ...prev,
-                        heroSlides: [
-                          ...prev.heroSlides,
-                          {
-                            id: `slide-${Date.now()}`,
-                            img: "/banners/organic-food-1.jpg",
-                            alt: "New Banner",
-                            link: "/products",
-                          },
-                        ],
-                      }))
-                    }
-                    className="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded"
-                  >
-                    + Add Slide
-                  </button>
-                </div>
-                <div className="space-y-2">
-                  {cfg.heroSlides.map((slide, idx) => (
-                    <div
-                      key={slide.id}
-                      className="grid grid-cols-1 md:grid-cols-12 gap-2 p-2.5 bg-slate-50 border border-slate-200 rounded items-center"
-                    >
-                      <input
-                        type="text"
-                        placeholder="Image URL"
-                        className={`${INPUT_CLS} md:col-span-4`}
-                        value={slide.img}
-                        onChange={(e) => {
-                          const next = [...cfg.heroSlides];
-                          next[idx] = { ...slide, img: e.target.value };
-                          setCfg({ ...cfg, heroSlides: next });
-                        }}
-                      />
-                      <input
-                        type="text"
-                        placeholder="Alt text"
-                        className={`${INPUT_CLS} md:col-span-4`}
-                        value={slide.alt}
-                        onChange={(e) => {
-                          const next = [...cfg.heroSlides];
-                          next[idx] = { ...slide, alt: e.target.value };
-                          setCfg({ ...cfg, heroSlides: next });
-                        }}
-                      />
-                      <input
-                        type="text"
-                        placeholder="Link (/products)"
-                        className={`${INPUT_CLS} md:col-span-3`}
-                        value={slide.link}
-                        onChange={(e) => {
-                          const next = [...cfg.heroSlides];
-                          next[idx] = { ...slide, link: e.target.value };
-                          setCfg({ ...cfg, heroSlides: next });
-                        }}
-                      />
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setCfg({
-                            ...cfg,
-                            heroSlides: cfg.heroSlides.filter((_, i) => i !== idx),
-                          })
-                        }
-                        className="px-2 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50 rounded md:col-span-1"
-                      >
-                        Remove
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="p-3 bg-slate-50 border border-slate-200 rounded space-y-2">
-                  <div className="text-xs font-bold uppercase text-slate-500">
-                    Hero Side Banner (Top)
-                  </div>
-                  <input
-                    type="text"
-                    placeholder="Image URL"
-                    className={INPUT_CLS}
-                    value={cfg.heroSideTop.img}
-                    onChange={(e) =>
-                      setCfg({
-                        ...cfg,
-                        heroSideTop: { ...cfg.heroSideTop, img: e.target.value },
-                      })
-                    }
-                  />
-                  <input
-                    type="text"
-                    placeholder="Alt text"
-                    className={INPUT_CLS}
-                    value={cfg.heroSideTop.alt}
-                    onChange={(e) =>
-                      setCfg({
-                        ...cfg,
-                        heroSideTop: { ...cfg.heroSideTop, alt: e.target.value },
-                      })
-                    }
-                  />
-                  <input
-                    type="text"
-                    placeholder="Link"
-                    className={INPUT_CLS}
-                    value={cfg.heroSideTop.link}
-                    onChange={(e) =>
-                      setCfg({
-                        ...cfg,
-                        heroSideTop: { ...cfg.heroSideTop, link: e.target.value },
-                      })
-                    }
-                  />
-                </div>
-                <div className="p-3 bg-slate-50 border border-slate-200 rounded space-y-2">
-                  <div className="text-xs font-bold uppercase text-slate-500">
-                    Hero Side Banner (Bottom)
-                  </div>
-                  <input
-                    type="text"
-                    placeholder="Image URL"
-                    className={INPUT_CLS}
-                    value={cfg.heroSideBottom.img}
-                    onChange={(e) =>
-                      setCfg({
-                        ...cfg,
-                        heroSideBottom: { ...cfg.heroSideBottom, img: e.target.value },
-                      })
-                    }
-                  />
-                  <input
-                    type="text"
-                    placeholder="Alt text"
-                    className={INPUT_CLS}
-                    value={cfg.heroSideBottom.alt}
-                    onChange={(e) =>
-                      setCfg({
-                        ...cfg,
-                        heroSideBottom: { ...cfg.heroSideBottom, alt: e.target.value },
-                      })
-                    }
-                  />
-                  <input
-                    type="text"
-                    placeholder="Link"
-                    className={INPUT_CLS}
-                    value={cfg.heroSideBottom.link}
-                    onChange={(e) =>
-                      setCfg({
-                        ...cfg,
-                        heroSideBottom: { ...cfg.heroSideBottom, link: e.target.value },
-                      })
-                    }
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <div className="text-xs font-bold uppercase text-slate-500">
-                    Video Gallery
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setCfg((prev) => ({
-                        ...prev,
-                        storeVideos: [
-                          ...prev.storeVideos,
-                          {
-                            id: `vid-${Date.now()}`,
-                            title: "New Video",
-                            category: "Video",
-                            date: "",
-                            duration: "03:00",
-                            thumbnail: "/videos/video-1.jpg",
-                            youtubeId: "6P5pSpUps6A",
-                          },
-                        ],
-                      }))
-                    }
-                    className="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded"
-                  >
-                    + Add Video
-                  </button>
-                </div>
-                <div className="space-y-2">
-                  {cfg.storeVideos.map((vid, idx) => (
-                    <div
-                      key={vid.id}
-                      className="grid grid-cols-1 md:grid-cols-12 gap-2 p-2.5 bg-slate-50 border border-slate-200 rounded items-center"
-                    >
-                      <input
-                        type="text"
-                        placeholder="Title"
-                        className={`${INPUT_CLS} md:col-span-4`}
-                        value={vid.title}
-                        onChange={(e) => {
-                          const next = [...cfg.storeVideos];
-                          next[idx] = { ...vid, title: e.target.value };
-                          setCfg({ ...cfg, storeVideos: next });
-                        }}
-                      />
-                      <input
-                        type="text"
-                        placeholder="Thumbnail URL"
-                        className={`${INPUT_CLS} md:col-span-4`}
-                        value={vid.thumbnail}
-                        onChange={(e) => {
-                          const next = [...cfg.storeVideos];
-                          next[idx] = { ...vid, thumbnail: e.target.value };
-                          setCfg({ ...cfg, storeVideos: next });
-                        }}
-                      />
-                      <input
-                        type="text"
-                        placeholder="YouTube ID"
-                        className={`${INPUT_CLS} md:col-span-3`}
-                        value={vid.youtubeId}
-                        onChange={(e) => {
-                          const next = [...cfg.storeVideos];
-                          next[idx] = { ...vid, youtubeId: e.target.value };
-                          setCfg({ ...cfg, storeVideos: next });
-                        }}
-                      />
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setCfg({
-                            ...cfg,
-                            storeVideos: cfg.storeVideos.filter((_, i) => i !== idx),
-                          })
-                        }
-                        className="px-2 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50 rounded md:col-span-1"
-                      >
-                        Remove
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="p-3 bg-slate-50 border border-slate-200 rounded space-y-3">
-                <div className="text-xs font-bold uppercase text-slate-500">
-                  Trust Showcase & Campaign Bento
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  <div>
-                    <label className={LABEL_CLS}>Trust Section Title</label>
-                    <input
-                      type="text"
-                      className={INPUT_CLS}
-                      value={cfg.trustSection.title}
-                      onChange={(e) =>
-                        setCfg({
-                          ...cfg,
-                          trustSection: { ...cfg.trustSection, title: e.target.value },
-                        })
-                      }
-                    />
-                  </div>
-                  <div>
-                    <label className={LABEL_CLS}>Trust Center Image URL</label>
-                    <input
-                      type="text"
-                      className={INPUT_CLS}
-                      value={cfg.trustSection.image}
-                      onChange={(e) =>
-                        setCfg({
-                          ...cfg,
-                          trustSection: { ...cfg.trustSection, image: e.target.value },
-                        })
-                      }
-                    />
-                  </div>
-                  <div>
-                    <label className={LABEL_CLS}>Campaign Main Title</label>
-                    <input
-                      type="text"
-                      className={INPUT_CLS}
-                      value={cfg.campaignBento.mainTitle}
-                      onChange={(e) =>
-                        setCfg({
-                          ...cfg,
-                          campaignBento: {
-                            ...cfg.campaignBento,
-                            mainTitle: e.target.value,
-                          },
-                        })
-                      }
-                    />
-                  </div>
-                  <div>
-                    <label className={LABEL_CLS}>Campaign Main Image URL</label>
-                    <input
-                      type="text"
-                      className={INPUT_CLS}
-                      value={cfg.campaignBento.mainImg}
-                      onChange={(e) =>
-                        setCfg({
-                          ...cfg,
-                          campaignBento: {
-                            ...cfg.campaignBento,
-                            mainImg: e.target.value,
-                          },
-                        })
-                      }
-                    />
-                  </div>
-                </div>
-              </div>
-
-              <div className="space-y-3 pt-4 border-t border-slate-100">
-                <div className="text-xs font-bold uppercase text-slate-500">
-                  Section Headings & Search Placeholder
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className={LABEL_CLS}>Search Placeholder</label>
-                    <input
-                      type="text"
-                      className={INPUT_CLS}
-                      value={cfg.searchPlaceholder}
-                      onChange={(e) =>
-                        setCfg({ ...cfg, searchPlaceholder: e.target.value })
-                      }
-                    />
-                  </div>
-                  <div>
-                    <label className={LABEL_CLS}>Category Section Title</label>
-                    <input
-                      type="text"
-                      className={INPUT_CLS}
-                      value={cfg.categorySectionTitle}
-                      onChange={(e) =>
-                        setCfg({ ...cfg, categorySectionTitle: e.target.value })
-                      }
-                    />
-                  </div>
-                  <div>
-                    <label className={LABEL_CLS}>Category Section Subtitle</label>
-                    <input
-                      type="text"
-                      className={INPUT_CLS}
-                      value={cfg.categorySectionSubtitle}
-                      onChange={(e) =>
-                        setCfg({
-                          ...cfg,
-                          categorySectionSubtitle: e.target.value,
-                        })
-                      }
-                    />
-                  </div>
-                  <div>
-                    <label className={LABEL_CLS}>Top Selling Title</label>
-                    <input
-                      type="text"
-                      className={INPUT_CLS}
-                      value={cfg.topSellingTitle}
-                      onChange={(e) =>
-                        setCfg({ ...cfg, topSellingTitle: e.target.value })
-                      }
-                    />
-                  </div>
-                  <div>
-                    <label className={LABEL_CLS}>Featured Slider Title</label>
-                    <input
-                      type="text"
-                      className={INPUT_CLS}
-                      value={cfg.featuredSectionTitle}
-                      onChange={(e) =>
-                        setCfg({ ...cfg, featuredSectionTitle: e.target.value })
-                      }
-                    />
-                  </div>
-                  <div>
-                    <label className={LABEL_CLS}>Featured Slider Subtitle</label>
-                    <input
-                      type="text"
-                      className={INPUT_CLS}
-                      value={cfg.featuredSectionSubtitle}
-                      onChange={(e) =>
-                        setCfg({
-                          ...cfg,
-                          featuredSectionSubtitle: e.target.value,
-                        })
-                      }
-                    />
-                  </div>
-                  <div className="sm:col-span-2">
-                    <label className={LABEL_CLS}>Video Gallery Title</label>
-                    <input
-                      type="text"
-                      className={INPUT_CLS}
-                      value={cfg.videoGalleryTitle}
-                      onChange={(e) =>
-                        setCfg({ ...cfg, videoGalleryTitle: e.target.value })
-                      }
-                    />
-                  </div>
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                disabled={saving}
-                className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded shadow-sm"
-              >
-                {saving ? "Saving..." : "Save Storefront Settings"}
-              </button>
-            </form>
-          )}
         </div>
       </div>
     </div>

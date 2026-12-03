@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import type { FormEvent } from "react";
 
 import { openCartDrawer } from "@/components/store/cart-events";
 import {
@@ -14,8 +15,15 @@ import {
   Truck,
 } from "@/components/store/icons";
 import { formatBdt } from "@/lib/money";
-import { addToCartAction } from "@/modules/sales/actions";
-import { computeFlatUnitPrice } from "@/modules/sales/service";
+import {
+  addToCartAction,
+  placeCodOrderAction,
+} from "@/modules/sales/actions";
+import {
+  computeFlatUnitPrice,
+  DEFAULT_FLAT_SHIPPING_POISHA,
+} from "@/modules/sales/service";
+import type { ShippingLocationRule } from "@/modules/settings/queries";
 
 export interface PdpVariant {
   id: string;
@@ -41,6 +49,12 @@ export interface PdpClientProps {
   images: readonly PdpImage[];
   variants: readonly PdpVariant[];
   salePrice: number | null;
+  directCheckoutEnabled?: boolean;
+  shippingMode?: "simple" | "advanced";
+  insideDhakaFee?: number;
+  outsideDhakaFee?: number;
+  defaultCountry?: string;
+  shippingLocations?: readonly ShippingLocationRule[];
 }
 
 export function PdpClient({
@@ -50,6 +64,12 @@ export function PdpClient({
   images,
   variants,
   salePrice,
+  directCheckoutEnabled = false,
+  shippingMode = "simple",
+  insideDhakaFee = 60,
+  outsideDhakaFee = 120,
+  defaultCountry = "Bangladesh",
+  shippingLocations = [],
 }: PdpClientProps) {
   const router = useRouter();
   const defaultVariant =
@@ -63,6 +83,34 @@ export function PdpClient({
   const [qty, setQty] = useState(1);
   const [loading, setLoading] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
+
+  const countries = Array.from(
+    new Set(
+      shippingLocations.length > 0
+        ? shippingLocations.map((l) => l.country)
+        : ["Bangladesh"],
+    ),
+  );
+  const initCountry = countries.includes(defaultCountry)
+    ? defaultCountry
+    : (countries[0] ?? "Bangladesh");
+  const [custName, setCustName] = useState("");
+  const [custPhone, setCustPhone] = useState("");
+  const [simpleZone, setSimpleZone] = useState<"inside" | "outside">("inside");
+  const [country, setCountry] = useState(initCountry);
+  const initState =
+    shippingLocations.find((l) => l.country === initCountry)?.state ?? "Dhaka";
+  const [division, setDivision] = useState(initState);
+  const initArea =
+    shippingLocations.find(
+      (l) => l.country === initCountry && l.state === initState,
+    )?.area ?? "Dhaka";
+  const [district, setDistrict] = useState(initArea);
+  const [addressLine, setAddressLine] = useState("");
+  const [orderNote, setOrderNote] = useState("");
+  const [orderLoading, setOrderLoading] = useState(false);
+  const [orderError, setOrderError] = useState<string | null>(null);
+  const [idempotencyKey] = useState(() => crypto.randomUUID());
 
   const selected = variants.find((v) => v.id === selectedId) ?? defaultVariant;
 
@@ -85,6 +133,78 @@ export function PdpClient({
 
   const effectivePrice = computeFlatUnitPrice(selected.price, salePrice);
   const outOfStock = selected.stock <= 0;
+
+  const statesForCountry = Array.from(
+    new Set(
+      shippingLocations
+        .filter((l) => l.country === country)
+        .map((l) => l.state),
+    ),
+  );
+  const areasForState = Array.from(
+    new Set(
+      shippingLocations
+        .filter((l) => l.country === country && l.state === division)
+        .map((l) => l.area),
+    ),
+  );
+  const matchedRule = shippingLocations.find(
+    (l) =>
+      l.country === country && l.state === division && l.area === district,
+  );
+  const shippingFeePoisha =
+    shippingMode === "simple"
+      ? (simpleZone === "inside" ? insideDhakaFee : outsideDhakaFee) * 100
+      : matchedRule !== undefined
+        ? Math.round(matchedRule.cost * 100)
+        : (country === "Bangladesh" && district === "Dhaka"
+            ? insideDhakaFee
+            : outsideDhakaFee) * 100 || DEFAULT_FLAT_SHIPPING_POISHA;
+
+  async function handleDirectCheckout(e: FormEvent) {
+    e.preventDefault();
+    if (selected === null || outOfStock) return;
+    setOrderError(null);
+    setOrderLoading(true);
+    const cartRes = await addToCartAction({ variantId: selected.id, qty });
+    if (!cartRes.ok) {
+      setOrderLoading(false);
+      setOrderError(cartRes.message);
+      return;
+    }
+    const effCountry = shippingMode === "simple" ? "Bangladesh" : country;
+    const effDivision =
+      shippingMode === "simple"
+        ? simpleZone === "inside"
+          ? "Dhaka"
+          : "Outside Dhaka"
+        : division;
+    const effDistrict =
+      shippingMode === "simple"
+        ? simpleZone === "inside"
+          ? "Dhaka"
+          : "Outside Dhaka"
+        : district;
+    const orderRes = await placeCodOrderAction({
+      phone: custPhone,
+      name: custName,
+      country: effCountry,
+      division: effDivision,
+      district: effDistrict,
+      thana: effDistrict,
+      line: addressLine,
+      note: orderNote.trim() || undefined,
+      idempotencyKey,
+    });
+    setOrderLoading(false);
+    if (!orderRes.ok) {
+      setOrderError(orderRes.message);
+      return;
+    }
+    router.push(
+      `/order-success/${encodeURIComponent(orderRes.data.orderNumber)}`,
+    );
+  }
 
   async function handleAdd(isBuyNow = false) {
     if (selected === null) return;
@@ -276,6 +396,170 @@ export function PdpClient({
               </p>
             )}
           </div>
+
+          {directCheckoutEnabled && !outOfStock && (
+            <form
+              onSubmit={handleDirectCheckout}
+              className="bg-slate-50 rounded-2xl border border-[#5F9118]/30 p-4 space-y-3"
+            >
+              <div className="flex items-center justify-between border-b border-slate-200 pb-2">
+                <span className="text-sm font-black text-[#0F3F0D]">
+                  সরাসরি অর্ডার করুন (Cash on Delivery)
+                </span>
+                <span className="text-xs font-bold text-[#5F9118]">
+                  মোট: {formatBdt(effectivePrice * qty + shippingFeePoisha)}
+                </span>
+              </div>
+
+              {orderError !== null && (
+                <div
+                  role="alert"
+                  className="p-2.5 bg-red-50 border border-red-200 rounded-lg text-xs font-semibold text-red-600"
+                >
+                  {orderError}
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <input
+                  type="text"
+                  required
+                  placeholder="আপনার নাম *"
+                  value={custName}
+                  onChange={(e) => setCustName(e.target.value)}
+                  className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#5F9118]"
+                />
+                <input
+                  type="tel"
+                  required
+                  placeholder="মোবাইল নম্বর (01XXXXXXXXX) *"
+                  value={custPhone}
+                  onChange={(e) => setCustPhone(e.target.value)}
+                  className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#5F9118]"
+                />
+              </div>
+
+              {shippingMode === "simple" ? (
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setSimpleZone("inside")}
+                    className={`py-2 px-3 rounded-lg border text-xs font-bold transition ${
+                      simpleZone === "inside"
+                        ? "bg-[#5F9118]/10 border-[#5F9118] text-[#0F3F0D]"
+                        : "bg-white border-slate-200 text-slate-600"
+                    }`}
+                  >
+                    ঢাকার ভেতরে ({insideDhakaFee} ৳)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSimpleZone("outside")}
+                    className={`py-2 px-3 rounded-lg border text-xs font-bold transition ${
+                      simpleZone === "outside"
+                        ? "bg-[#5F9118]/10 border-[#5F9118] text-[#0F3F0D]"
+                        : "bg-white border-slate-200 text-slate-600"
+                    }`}
+                  >
+                    ঢাকার বাইরে ({outsideDhakaFee} ৳)
+                  </button>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <select
+                    value={country}
+                    onChange={(e) => {
+                      const c = e.target.value;
+                      setCountry(c);
+                      const s =
+                        shippingLocations.find((l) => l.country === c)?.state ??
+                        "";
+                      setDivision(s);
+                      const a =
+                        shippingLocations.find(
+                          (l) => l.country === c && l.state === s,
+                        )?.area ?? "";
+                      setDistrict(a);
+                    }}
+                    className="w-full px-2.5 py-2 bg-white border border-slate-200 rounded-lg text-xs"
+                  >
+                    {countries.map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </select>
+                  <select
+                    value={division}
+                    onChange={(e) => {
+                      const s = e.target.value;
+                      setDivision(s);
+                      const a =
+                        shippingLocations.find(
+                          (l) => l.country === country && l.state === s,
+                        )?.area ?? "";
+                      setDistrict(a);
+                    }}
+                    className="w-full px-2.5 py-2 bg-white border border-slate-200 rounded-lg text-xs"
+                  >
+                    {statesForCountry.map((s) => (
+                      <option key={s} value={s}>
+                        {s}
+                      </option>
+                    ))}
+                  </select>
+                  <select
+                    value={district}
+                    onChange={(e) => setDistrict(e.target.value)}
+                    className="w-full px-2.5 py-2 bg-white border border-slate-200 rounded-lg text-xs"
+                  >
+                    {areasForState.map((a) => (
+                      <option key={a} value={a}>
+                        {a}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
+              <input
+                type="text"
+                required
+                placeholder="সম্পূর্ণ ডেলিভারি ঠিকানা (বাসা, রোড, এলাকা) *"
+                value={addressLine}
+                onChange={(e) => setAddressLine(e.target.value)}
+                className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#5F9118]"
+              />
+
+              <input
+                type="text"
+                placeholder="অতিরিক্ত নোট (ঐচ্ছিক)"
+                value={orderNote}
+                onChange={(e) => setOrderNote(e.target.value)}
+                className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#5F9118]"
+              />
+
+              <div className="text-[11px] text-slate-600 flex items-center justify-between pt-1">
+                <span>
+                  সাবটোটাল: {formatBdt(effectivePrice * qty)} + ডেলিভারি:{" "}
+                  {formatBdt(shippingFeePoisha)}
+                </span>
+                <span className="font-black text-slate-900 text-xs">
+                  সর্বমোট: {formatBdt(effectivePrice * qty + shippingFeePoisha)}
+                </span>
+              </div>
+
+              <button
+                type="submit"
+                disabled={orderLoading}
+                className="w-full bg-[#0F3F0D] hover:bg-[#071f06] text-white py-2.5 px-4 rounded-xl font-black text-xs sm:text-sm shadow-sm transition disabled:opacity-50"
+              >
+                {orderLoading
+                  ? "অর্ডার প্রসেস হচ্ছে..."
+                  : "অর্ডার কনফার্ম করুন (Cash on Delivery)"}
+              </button>
+            </form>
+          )}
 
           <div className="bg-[#F4FAF6] rounded-xl p-4 border border-[#5F9118]/20 space-y-2 mt-4 text-xs text-slate-700">
             <p className="flex items-center gap-2 font-bold text-[#0F3F0D]">

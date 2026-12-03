@@ -7,6 +7,7 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 
 import { openCartDrawer } from "@/components/store/cart-events";
+import type { StoreMenuItem } from "@/modules/settings/queries";
 import {
   ChevronDown,
   Heart,
@@ -33,6 +34,7 @@ export interface StoreHeaderProps {
   searchPlaceholder?: string;
   cartCount: number;
   categories: readonly StoreHeaderCategory[];
+  mainMenu?: readonly StoreMenuItem[];
 }
 
 export function StoreHeader({
@@ -44,6 +46,7 @@ export function StoreHeader({
   searchPlaceholder = "খাঁটি মধু, সরিষার তেল, ঘি, বাদাম খুঁজুন...",
   cartCount,
   categories,
+  mainMenu = [],
 }: StoreHeaderProps) {
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState("");
@@ -256,28 +259,103 @@ export function StoreHeader({
               />
             </button>
 
-            <nav className="flex items-center md:justify-center xl:justify-start gap-4 sm:gap-6 px-4 xl:px-0 xl:ml-6 flex-1 font-semibold text-[13px] tracking-wide text-slate-700 overflow-x-auto scrollbar-none">
-              <Link
-                href="/products"
-                className="hover:text-[#5F9118] transition-colors h-full min-h-[48px] flex items-center text-[13px] font-bold shrink-0"
-              >
-                সকল পণ্য
-              </Link>
+            <nav className="flex items-center md:justify-center xl:justify-start gap-4 sm:gap-6 px-4 xl:px-0 xl:ml-6 flex-1 font-semibold text-[13px] tracking-wide text-slate-700 flex-wrap">
+              {mainMenu.length > 0 ? (
+                mainMenu.map((item) => (
+                  <div key={item.id} className="relative group">
+                    <Link
+                      href={item.url}
+                      target={item.openInNewTab ? "_blank" : undefined}
+                      rel={item.openInNewTab ? "noopener noreferrer" : undefined}
+                      className="hover:text-[#5F9118] transition-colors h-full min-h-[48px] inline-flex items-center gap-1.5 text-[13px] font-bold shrink-0"
+                    >
+                      <span>{item.label}</span>
+                      {item.badge && (
+                        <span className="px-1.5 py-0.5 text-[10px] font-bold rounded bg-[#E8B65D] text-[#0F2920] leading-none">
+                          {item.badge}
+                        </span>
+                      )}
+                      {item.children.length > 0 && (
+                        <ChevronDown className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#5F9118] transition-transform group-hover:rotate-180" />
+                      )}
+                    </Link>
+                    {item.children.length > 0 && (
+                      <div className="hidden group-hover:block absolute left-0 top-full pt-0.5 z-50 min-w-[200px]">
+                        <div className="bg-white border border-slate-200 rounded-lg shadow-lg py-1.5">
+                          {item.children.map((sub) => (
+                            <div key={sub.id} className="relative group/sub">
+                              <Link
+                                href={sub.url}
+                                target={sub.openInNewTab ? "_blank" : undefined}
+                                rel={
+                                  sub.openInNewTab
+                                    ? "noopener noreferrer"
+                                    : undefined
+                                }
+                                className="px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 hover:text-[#5F9118] flex items-center justify-between gap-2"
+                              >
+                                <span>{sub.label}</span>
+                                {sub.badge && (
+                                  <span className="px-1.5 py-0.5 text-[9px] font-bold rounded bg-amber-100 text-amber-800">
+                                    {sub.badge}
+                                  </span>
+                                )}
+                              </Link>
+                              {sub.children.length > 0 && (
+                                <div className="pl-3 pb-1 space-y-0.5 border-l border-slate-100 ml-3">
+                                  {sub.children.map((grand) => (
+                                    <Link
+                                      key={grand.id}
+                                      href={grand.url}
+                                      target={
+                                        grand.openInNewTab
+                                          ? "_blank"
+                                          : undefined
+                                      }
+                                      rel={
+                                        grand.openInNewTab
+                                          ? "noopener noreferrer"
+                                          : undefined
+                                      }
+                                      className="block px-2.5 py-1 text-[11px] font-medium text-slate-500 hover:text-[#5F9118]"
+                                    >
+                                      {grand.label}
+                                    </Link>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                ))
+              ) : (
+                <Link
+                  href="/products"
+                  className="hover:text-[#5F9118] transition-colors h-full min-h-[48px] flex items-center text-[13px] font-bold shrink-0"
+                >
+                  সকল পণ্য
+                </Link>
+              )}
               {categories.map((cat) => (
                 <Link
                   key={cat.id}
-                  href={`/products?category=${encodeURIComponent(cat.slug)}`}
+                  href={`/category/${encodeURIComponent(cat.slug)}`}
                   className="hover:text-[#5F9118] transition-colors h-full min-h-[48px] flex items-center text-[13px] font-bold shrink-0"
                 >
                   {cat.name}
                 </Link>
               ))}
-              <Link
-                href="/track"
-                className="hover:text-[#5F9118] transition-colors h-full min-h-[48px] flex items-center text-[13px] font-bold shrink-0"
-              >
-                অর্ডার ট্র্যাকিং
-              </Link>
+              {mainMenu.length === 0 && (
+                <Link
+                  href="/track"
+                  className="hover:text-[#5F9118] transition-colors h-full min-h-[48px] flex items-center text-[13px] font-bold shrink-0"
+                >
+                  অর্ডার ট্র্যাকিং
+                </Link>
+              )}
             </nav>
 
             <div className="hidden lg:flex items-center gap-2 text-xs font-bold text-[#0F2920] shrink-0">
@@ -320,33 +398,64 @@ export function StoreHeader({
             </div>
 
             <div className="flex-1 overflow-y-auto py-4 space-y-2">
-              <Link
-                href="/products"
-                onClick={() => setMobileMenuOpen(false)}
-                className="block px-3 py-2 rounded-lg font-bold text-sm text-[#5F9118] bg-slate-50"
-              >
-                সকল পণ্যসমূহ
-              </Link>
+              {mainMenu.length > 0 ? (
+                mainMenu.map((item) => (
+                  <div key={item.id} className="space-y-1">
+                    <Link
+                      href={item.url}
+                      target={item.openInNewTab ? "_blank" : undefined}
+                      rel={item.openInNewTab ? "noopener noreferrer" : undefined}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="flex items-center justify-between px-3 py-2 rounded-lg font-bold text-sm text-[#5F9118] bg-slate-50"
+                    >
+                      <span>{item.label}</span>
+                      {item.badge && (
+                        <span className="px-1.5 py-0.5 text-[10px] font-bold rounded bg-[#E8B65D] text-[#0F2920]">
+                          {item.badge}
+                        </span>
+                      )}
+                    </Link>
+                    {item.children.length > 0 && (
+                      <div className="pl-4 space-y-1">
+                        {item.children.map((sub) => (
+                          <Link
+                            key={sub.id}
+                            href={sub.url}
+                            target={sub.openInNewTab ? "_blank" : undefined}
+                            rel={
+                              sub.openInNewTab
+                                ? "noopener noreferrer"
+                                : undefined
+                            }
+                            onClick={() => setMobileMenuOpen(false)}
+                            className="block px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-50"
+                          >
+                            {sub.label}
+                          </Link>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                ))
+              ) : (
+                <Link
+                  href="/products"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="block px-3 py-2 rounded-lg font-bold text-sm text-[#5F9118] bg-slate-50"
+                >
+                  সকল পণ্যসমূহ
+                </Link>
+              )}
               {categories.map((cat) => (
                 <Link
                   key={cat.id}
-                  href={`/products?category=${encodeURIComponent(cat.slug)}`}
+                  href={`/category/${encodeURIComponent(cat.slug)}`}
                   onClick={() => setMobileMenuOpen(false)}
                   className="block px-3 py-2 rounded-lg font-medium text-sm text-slate-700 hover:bg-slate-50"
                 >
                   {cat.name}
                 </Link>
               ))}
-              <div className="border-t border-slate-100 pt-3 mt-3 space-y-1">
-                <Link
-                  href="/track"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center gap-2 px-3 py-2 text-sm text-slate-700 font-medium"
-                >
-                  <Truck className="w-4 h-4 text-[#5F9118]" />
-                  <span>অর্ডার ট্র্যাক</span>
-                </Link>
-              </div>
             </div>
           </div>
         </div>

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { SearchableSelect } from "@/components/ui/searchable-select";
 import { getSession } from "@/lib/auth";
 import { checkPermission } from "@/lib/guard";
 import { formatBdt } from "@/lib/money";
@@ -125,16 +126,18 @@ export default async function AdminProductsPage({
               />
             </div>
 
-            <select
+            <SearchableSelect
               name="status"
               defaultValue={params.status ?? ""}
-              className="px-3.5 py-2 bg-slate-50 border border-slate-200 rounded text-sm text-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-            >
-              <option value="">All Statuses</option>
-              <option value="active">Active</option>
-              <option value="draft">Draft</option>
-              <option value="archived">Archived</option>
-            </select>
+              className="w-44"
+              triggerClassName="h-[38px] px-3.5 text-slate-600"
+              options={[
+                { value: "", label: "All Statuses" },
+                { value: "active", label: "Active" },
+                { value: "draft", label: "Draft" },
+                { value: "archived", label: "Archived" },
+              ]}
+            />
 
             <button
               type="submit"

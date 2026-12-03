@@ -45,7 +45,9 @@ function computeRuleDiscount(
     return 0;
   }
   const raw =
-    discountType === "pct" ? pctOfHalfUp(unitPrice, value) : value;
+    discountType === "pct" || discountType === "percentage"
+      ? pctOfHalfUp(unitPrice, value)
+      : value;
   const capped =
     maxDiscount !== null && maxDiscount >= 0
       ? Math.min(raw, maxDiscount)
@@ -97,12 +99,21 @@ function pickBestCampaign(
 
 function pickBestSpecialDay(
   unitPrice: number,
+  productId: string,
   specialDays: readonly ActiveSpecialDayInput[],
   now: Date,
 ): { specialDayId: string; discount: number } | null {
   let best: { specialDayId: string; discount: number } | null = null;
   for (const sd of specialDays) {
     if (!isWithinWindow(now, sd.startsAt, sd.endsAt)) {
+      continue;
+    }
+    if (
+      sd.productIds !== undefined &&
+      sd.productIds !== null &&
+      sd.productIds.length > 0 &&
+      !sd.productIds.includes(productId)
+    ) {
       continue;
     }
     const discount = computeRuleDiscount(
@@ -195,7 +206,12 @@ export function calculatePriceBreakdown(input: {
       input.campaigns,
       now,
     );
-    const bestSpecial = pickBestSpecialDay(afterSale, input.specialDays, now);
+    const bestSpecial = pickBestSpecialDay(
+      afterSale,
+      line.productId,
+      input.specialDays,
+      now,
+    );
 
     let campaignId: string | null = null;
     let specialDayId: string | null = null;

@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { FormEvent } from "react";
 
+import { SearchableSelect } from "@/components/ui/searchable-select";
 import { formatBdt } from "@/lib/money";
 import type { InventoryVariantRow } from "@/modules/catalog/queries";
 import { createAdminOrderAction } from "@/modules/order/actions";
@@ -140,25 +141,24 @@ export function CreateOrderForm({ variants }: CreateOrderFormProps) {
               1. Add Products
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_5rem_auto] gap-2 items-center">
-              <select
+              <SearchableSelect
                 value={selectedVariantId}
-                onChange={(e) => setSelectedVariantId(e.target.value)}
-                className={`${INPUT_CLS} min-w-0`}
-              >
-                {variants.length === 0 ? (
-                  <option value="">No products available</option>
-                ) : (
-                  variants.map((v) => {
-                    const opt = Object.values(v.optionValues).join(" / ");
-                    return (
-                      <option key={v.variantId} value={v.variantId}>
-                        {v.productName} {opt ? `(${opt})` : ""} — {v.sku} —{" "}
-                        {formatBdt(v.price)} [Stock: {v.stock}]
-                      </option>
-                    );
-                  })
-                )}
-              </select>
+                onChange={setSelectedVariantId}
+                className="min-w-0"
+                disabled={variants.length === 0}
+                options={
+                  variants.length === 0
+                    ? [{ value: "", label: "No products available" }]
+                    : variants.map((v) => {
+                        const opt = Object.values(v.optionValues).join(" / ");
+                        return {
+                          value: v.variantId,
+                          label: `${v.productName} ${opt ? `(${opt})` : ""} — ${v.sku} — ${formatBdt(v.price)} [Stock: ${v.stock}]`,
+                        };
+                      })
+                }
+                placeholder="Select product..."
+              />
               <input
                 type="number"
                 min={1}
@@ -351,12 +351,11 @@ export function CreateOrderForm({ variants }: CreateOrderFormProps) {
               </div>
               <div>
                 <label className={LABEL_CLS}>Payment Method</label>
-                <select
-                  className={INPUT_CLS}
+                <SearchableSelect
                   value={paymentMethod}
-                  onChange={(e) =>
+                  onChange={(val) =>
                     setPaymentMethod(
-                      e.target.value as
+                      val as
                         | "cod"
                         | "cash"
                         | "bkash"
@@ -364,44 +363,43 @@ export function CreateOrderForm({ variants }: CreateOrderFormProps) {
                         | "sslcommerz",
                     )
                   }
-                >
-                  <option value="cod">Cash on Delivery</option>
-                  <option value="cash">Cash (POS)</option>
-                  <option value="bkash">bKash</option>
-                  <option value="nagad">Nagad</option>
-                  <option value="sslcommerz">SSLCommerz</option>
-                </select>
+                  options={[
+                    { value: "cod", label: "Cash on Delivery" },
+                    { value: "cash", label: "Cash (POS)" },
+                    { value: "bkash", label: "bKash" },
+                    { value: "nagad", label: "Nagad" },
+                    { value: "sslcommerz", label: "SSLCommerz" },
+                  ]}
+                />
               </div>
               <div>
                 <label className={LABEL_CLS}>Payment Status</label>
-                <select
-                  className={INPUT_CLS}
+                <SearchableSelect
                   value={paymentStatus}
-                  onChange={(e) =>
-                    setPaymentStatus(e.target.value as "pending" | "paid")
+                  onChange={(val) =>
+                    setPaymentStatus(val as "pending" | "paid")
                   }
-                >
-                  <option value="pending">Pending</option>
-                  <option value="paid">Paid</option>
-                </select>
+                  options={[
+                    { value: "pending", label: "Pending" },
+                    { value: "paid", label: "Paid" },
+                  ]}
+                />
               </div>
             </div>
 
             <div>
               <label className={LABEL_CLS}>Initial Order Status</label>
-              <select
-                className={INPUT_CLS}
+              <SearchableSelect
                 value={status}
-                onChange={(e) =>
-                  setStatus(
-                    e.target.value as "pending" | "confirmed" | "processing",
-                  )
+                onChange={(val) =>
+                  setStatus(val as "pending" | "confirmed" | "processing")
                 }
-              >
-                <option value="confirmed">Confirmed</option>
-                <option value="pending">Pending</option>
-                <option value="processing">Processing</option>
-              </select>
+                options={[
+                  { value: "confirmed", label: "Confirmed" },
+                  { value: "pending", label: "Pending" },
+                  { value: "processing", label: "Processing" },
+                ]}
+              />
             </div>
 
             <div>

@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { Mail, MapPin, Phone } from "@/components/store/icons";
+import type { StoreMenuItem } from "@/modules/settings/queries";
 
 export interface StoreFooterProps {
   siteName?: string;
@@ -11,6 +12,7 @@ export interface StoreFooterProps {
   storeAddress?: string;
   logoUrl?: string;
   categories?: ReadonlyArray<{ id: string; name: string; slug: string }>;
+  footerMenu?: readonly StoreMenuItem[];
 }
 
 export function StoreFooter({
@@ -21,6 +23,7 @@ export function StoreFooter({
   storeAddress = "Dhaka, Bangladesh",
   logoUrl = "",
   categories = [],
+  footerMenu = [],
 }: StoreFooterProps) {
   const resolvedLogo = logoUrl.trim() !== "" ? logoUrl : "/logo.png";
   const year = new Date().getFullYear();
@@ -57,38 +60,55 @@ export function StoreFooter({
               জরুরি লিংক
             </h4>
             <ul className="space-y-2 text-xs sm:text-sm text-slate-200">
-              <li>
-                <Link
-                  href="/products"
-                  className="hover:text-[#AECA92] transition-colors block py-0.5"
-                >
-                  সকল পণ্যসমূহ
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/track"
-                  className="hover:text-[#AECA92] transition-colors font-medium text-emerald-300 block py-0.5"
-                >
-                  অর্ডার ট্র্যাক করুন
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/cart"
-                  className="hover:text-[#AECA92] transition-colors block py-0.5"
-                >
-                  শপিং ব্যাগ
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/checkout"
-                  className="hover:text-[#AECA92] transition-colors block py-0.5"
-                >
-                  ক্যাশ অন ডেলিভারি
-                </Link>
-              </li>
+              {footerMenu.length > 0 ? (
+                footerMenu.map((item) => (
+                  <li key={item.id}>
+                    <Link
+                      href={item.url}
+                      target={item.openInNewTab ? "_blank" : undefined}
+                      rel={item.openInNewTab ? "noopener noreferrer" : undefined}
+                      className="hover:text-[#AECA92] transition-colors block py-0.5"
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                ))
+              ) : (
+                <>
+                  <li>
+                    <Link
+                      href="/products"
+                      className="hover:text-[#AECA92] transition-colors block py-0.5"
+                    >
+                      সকল পণ্যসমূহ
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      href="/track"
+                      className="hover:text-[#AECA92] transition-colors font-medium text-emerald-300 block py-0.5"
+                    >
+                      অর্ডার ট্র্যাক করুন
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      href="/cart"
+                      className="hover:text-[#AECA92] transition-colors block py-0.5"
+                    >
+                      শপিং ব্যাগ
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      href="/checkout"
+                      className="hover:text-[#AECA92] transition-colors block py-0.5"
+                    >
+                      ক্যাশ অন ডেলিভারি
+                    </Link>
+                  </li>
+                </>
+              )}
             </ul>
           </div>
 
@@ -101,7 +121,7 @@ export function StoreFooter({
                 categories.map((cat) => (
                   <li key={cat.id}>
                     <Link
-                      href={`/products?category=${encodeURIComponent(cat.slug)}`}
+                      href={`/category/${encodeURIComponent(cat.slug)}`}
                       className="hover:text-[#AECA92] transition-colors block py-0.5"
                     >
                       {cat.name}

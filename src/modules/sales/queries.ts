@@ -195,6 +195,15 @@ export const getStoreHomeDataCached = unstable_cache(
   { tags: ["products", "categories", "brands", "orders"] },
 );
 
+export const getStoreCategoryProductsCached = unstable_cache(
+  async (categorySlug: string, limit = 8): Promise<StoreProductCard[]> => {
+    const res = await listStoreProductsCursor({ categorySlug, limit });
+    return res.items;
+  },
+  ["store-category-products"],
+  { revalidate: 60, tags: ["products", "categories"] },
+);
+
 export async function listStoreProductsCursor(opts: {
   cursor?: string | null;
   limit?: number;

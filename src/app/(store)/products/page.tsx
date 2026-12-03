@@ -71,7 +71,7 @@ export default async function StoreProductsPage({
             return (
               <Link
                 key={c.id}
-                href={`/products?category=${encodeURIComponent(c.slug)}`}
+                href={`/category/${encodeURIComponent(c.slug)}`}
                 className={`px-3 py-1.5 rounded-full font-bold transition-all shrink-0 ${
                   active
                     ? "bg-[#5F9118] text-white"

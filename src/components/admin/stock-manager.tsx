@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { FormEvent } from "react";
 
+import { SearchableSelect } from "@/components/ui/searchable-select";
 import { formatBdt } from "@/lib/money";
 import {
   adjustStockAction,
@@ -337,21 +338,18 @@ export function StockManager({
                 <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end">
                   <div className="sm:col-span-6">
                     <label className={LABEL_CLS}>Product &amp; SKU</label>
-                    <select
+                    <SearchableSelect
                       value={pickVariantId}
-                      onChange={(e) => setPickVariantId(e.target.value)}
-                      className={INPUT_CLS}
-                    >
-                      {initialInventory.map((v) => {
+                      onChange={setPickVariantId}
+                      options={initialInventory.map((v) => {
                         const opt = Object.values(v.optionValues).join(" / ");
-                        return (
-                          <option key={v.variantId} value={v.variantId}>
-                            {v.productName} {opt ? `(${opt})` : ""} — {v.sku}{" "}
-                            [Stock: {v.stock}]
-                          </option>
-                        );
+                        return {
+                          value: v.variantId,
+                          label: `${v.productName} ${opt ? `(${opt})` : ""} — ${v.sku} [Stock: ${v.stock}]`,
+                        };
                       })}
-                    </select>
+                      placeholder="Select product & SKU..."
+                    />
                   </div>
                   <div className="sm:col-span-2">
                     <label className={LABEL_CLS}>Qty</label>
@@ -509,20 +507,19 @@ export function StockManager({
                 onChange={(e) => setSearch(e.target.value)}
                 className="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded text-sm w-60"
               />
-              <select
+              <SearchableSelect
                 value={stockFilter}
-                onChange={(e) =>
-                  setStockFilter(
-                    e.target.value as "all" | "in" | "low" | "out",
-                  )
+                onChange={(val) =>
+                  setStockFilter(val as "all" | "in" | "low" | "out")
                 }
-                className="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded text-sm"
-              >
-                <option value="all">All Stock</option>
-                <option value="low">Low Stock (≤{LOW_STOCK_LIMIT})</option>
-                <option value="out">Out of Stock</option>
-                <option value="in">Healthy (&gt;{LOW_STOCK_LIMIT})</option>
-              </select>
+                className="w-48"
+                options={[
+                  { value: "all", label: "All Stock" },
+                  { value: "low", label: `Low Stock (≤${LOW_STOCK_LIMIT})` },
+                  { value: "out", label: "Out of Stock" },
+                  { value: "in", label: `Healthy (>${LOW_STOCK_LIMIT})` },
+                ]}
+              />
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left">

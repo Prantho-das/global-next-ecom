@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
+import { SearchableSelect } from "@/components/ui/searchable-select";
 import { getSession } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import { checkPermission } from "@/lib/guard";
@@ -144,18 +145,13 @@ export default async function AdminOrderDetailPage({
               >
                 Transition Status
               </label>
-              <select
+              <SearchableSelect
                 id="ord-status-sel"
                 name="toStatus"
                 defaultValue={order.status}
-                className="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              >
-                {ORDER_STATUSES.map((st) => (
-                  <option key={st} value={st}>
-                    {st}
-                  </option>
-                ))}
-              </select>
+                triggerClassName="h-[38px] px-3.5"
+                options={ORDER_STATUSES.map((st) => ({ value: st, label: st }))}
+              />
               <button
                 type="submit"
                 className="w-full py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm rounded shadow-md shadow-indigo-600/25 transition"

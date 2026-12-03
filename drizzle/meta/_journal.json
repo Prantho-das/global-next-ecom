@@ -29,6 +29,13 @@
       "when": 1795202265482,
       "tag": "0003_dusty_sway",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "5",
+      "when": 1796316896648,
+      "tag": "0004_slim_caretaker",
+      "breakpoints": true
     }
   ]
 }

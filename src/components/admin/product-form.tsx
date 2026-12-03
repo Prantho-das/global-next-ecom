@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import type { DragEvent, FormEvent, KeyboardEvent } from "react";
 
+import { SearchableSelect } from "@/components/ui/searchable-select";
 import { formatBdt } from "@/lib/money";
 import { upsertProductAction } from "@/modules/catalog/actions";
 import {
@@ -892,17 +893,16 @@ export function ProductForm({
                         updateSingleVariant({ weightG: g });
                       }}
                     />
-                    <select
-                      aria-label="Weight unit"
+                    <SearchableSelect
                       value={weightUnit}
-                      onChange={(e) =>
-                        setWeightUnit(e.target.value as "g" | "kg")
-                      }
-                      className="px-2.5 py-1.5 bg-white border border-slate-300 rounded text-sm"
-                    >
-                      <option value="g">g</option>
-                      <option value="kg">kg</option>
-                    </select>
+                      onChange={(val) => setWeightUnit(val as "g" | "kg")}
+                      className="w-24 shrink-0"
+                      triggerClassName="bg-white border-slate-300"
+                      options={[
+                        { value: "g", label: "g" },
+                        { value: "kg", label: "kg" },
+                      ]}
+                    />
                   </div>
                 </div>
               )}
@@ -1386,17 +1386,16 @@ export function ProductForm({
         <div className="lg:col-span-4 space-y-4">
           <div className="bg-white border border-slate-200/80 rounded p-4 shadow-sm space-y-3">
             <h3 className="text-sm font-bold text-slate-900 m-0">Status</h3>
-            <select
+            <SearchableSelect
               id="prod-status"
-              aria-label="Product status"
-              className={INPUT_CLS}
               value={status}
-              onChange={(e) => setStatus(e.target.value as ProductStatus)}
-            >
-              <option value="active">Active</option>
-              <option value="draft">Draft</option>
-              <option value="archived">Archived</option>
-            </select>
+              onChange={(val) => setStatus(val as ProductStatus)}
+              options={[
+                { value: "active", label: "Active" },
+                { value: "draft", label: "Draft" },
+                { value: "archived", label: "Archived" },
+              ]}
+            />
           </div>
 
           <div className="bg-white border border-slate-200/80 rounded p-4 shadow-sm space-y-2.5">
@@ -1454,19 +1453,15 @@ export function ProductForm({
               <label htmlFor="prod-brand" className={LABEL_CLS}>
                 Brand
               </label>
-              <select
+              <SearchableSelect
                 id="prod-brand"
-                className={INPUT_CLS}
                 value={brandId}
-                onChange={(e) => setBrandId(e.target.value)}
-              >
-                <option value="">None</option>
-                {brands.map((b) => (
-                  <option key={b.id} value={b.id}>
-                    {b.name}
-                  </option>
-                ))}
-              </select>
+                onChange={setBrandId}
+                options={[
+                  { value: "", label: "None" },
+                  ...brands.map((b) => ({ value: b.id, label: b.name })),
+                ]}
+              />
             </div>
 
             <div>

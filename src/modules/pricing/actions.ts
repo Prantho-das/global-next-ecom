@@ -239,6 +239,8 @@ const createSpecialDaySchema = z.object({
   startsAt: z.string().min(1),
   endsAt: z.string().min(1),
   banner: z.string().trim().max(300).nullable().optional(),
+  bannerImage: z.string().trim().max(500).nullable().optional(),
+  productIds: z.array(z.string().min(1)).optional(),
   discountType: z.enum(["percentage", "fixed"]),
   value: z.number().int().min(1),
   maxDiscount: z.number().int().min(0).nullable().optional(),
@@ -271,6 +273,11 @@ export const createSpecialDayAction = createAction({
         startsAt: new Date(input.startsAt),
         endsAt: new Date(input.endsAt),
         banner: input.banner?.trim() || null,
+        bannerImage: input.bannerImage?.trim() || null,
+        productIds:
+          input.productIds && input.productIds.length > 0
+            ? input.productIds
+            : null,
         ruleId,
       });
     });
