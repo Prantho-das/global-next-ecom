@@ -5,9 +5,13 @@ import { getDb } from "@/lib/db";
 import {
   brands,
   categories,
+  productCategories,
+  productImages,
+  productOptions,
   products,
   purchaseOrders,
   stockMovements,
+  suppliers,
   variants,
 } from "@/modules/catalog/schema";
 import type {
@@ -23,6 +27,61 @@ export interface CursorPage<T> {
   items: T[];
   nextCursor: string | null;
 }
+
+export interface SupplierItem {
+  id: string;
+  name: string;
+  phone: string | null;
+  email: string | null;
+  address: string | null;
+  note: string | null;
+  status: string;
+}
+
+let suppliersTableEnsured = false;
+
+export async function ensureSuppliersTable(): Promise<void> {
+  if (suppliersTableEnsured) return;
+  const db = getDb();
+  await db.execute(sql`
+    CREATE TABLE IF NOT EXISTS suppliers (
+      id varchar(191) PRIMARY KEY,
+      name varchar(191) NOT NULL,
+      phone varchar(64),
+      email varchar(191),
+      address text,
+      note text,
+      status varchar(32) NOT NULL DEFAULT 'active',
+      deleted_at timestamp NULL,
+      created_at timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      updated_at timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      KEY suppliers_status_idx (status)
+    )
+  `);
+  suppliersTableEnsured = true;
+}
+
+export const listSuppliersCached = unstable_cache(
+  async (): Promise<SupplierItem[]> => {
+    await ensureSuppliersTable();
+    const db = getDb();
+    return db
+      .select({
+        id: suppliers.id,
+        name: suppliers.name,
+        phone: suppliers.phone,
+        email: suppliers.email,
+        address: suppliers.address,
+        note: suppliers.note,
+        status: suppliers.status,
+      })
+      .from(suppliers)
+      .where(isNull(suppliers.deletedAt))
+      .orderBy(asc(suppliers.name));
+  },
+  ["catalog-suppliers"],
+  { tags: ["suppliers"] },
+);
 
 export const getBrandsCached = unstable_cache(
   async (): Promise<BrandItem[]> => {
@@ -126,47 +185,78 @@ export async function listProductsCursor(opts: {
 export const getProductByIdCached = unstable_cache(
   async (productId: string) => {
     const db = getDb();
-    return db.query.products.findFirst({
-      where: and(eq(products.id, productId), isNull(products.deletedAt)),
-      with: {
-        brand: {
-          columns: { id: true, name: true, slug: true },
-        },
-        categories: {
-          columns: { categoryId: true },
-        },
-        images: {
-          columns: {
-            id: true,
-            url: true,
-            alt: true,
-            position: true,
-            variantIds: true,
-          },
-          orderBy: (img, { asc: ascOrder }) => [ascOrder(img.position)],
-        },
-        options: {
-          columns: { id: true, name: true, position: true, values: true },
-          orderBy: (opt, { asc: ascOrder }) => [ascOrder(opt.position)],
-        },
-        variants: {
-          where: isNull(variants.deletedAt),
-          columns: {
-            id: true,
-            sku: true,
-            price: true,
-            compareAtPrice: true,
-            costPrice: true,
-            stock: true,
-            weightG: true,
-            barcode: true,
-            optionValues: true,
-            imageId: true,
-            isDefault: true,
-          },
-        },
-      },
-    });
+    const productRows = await db
+      .select()
+      .from(products)
+      .where(and(eq(products.id, productId), isNull(products.deletedAt)))
+      .limit(1);
+    const product = productRows[0];
+    if (product === undefined) {
+      return undefined;
+    }
+
+    const [brandRows, catRows, imageRows, optionRows, variantRows] =
+      await Promise.all([
+        product.brandId !== null
+          ? db
+              .select({ id: brands.id, name: brands.name, slug: brands.slug })
+              .from(brands)
+              .where(eq(brands.id, product.brandId))
+              .limit(1)
+          : Promise.resolve([]),
+        db
+          .select({ categoryId: productCategories.categoryId })
+          .from(productCategories)
+          .where(eq(productCategories.productId, product.id)),
+        db
+          .select({
+            id: productImages.id,
+            url: productImages.url,
+            alt: productImages.alt,
+            position: productImages.position,
+            variantIds: productImages.variantIds,
+          })
+          .from(productImages)
+          .where(eq(productImages.productId, product.id))
+          .orderBy(asc(productImages.position)),
+        db
+          .select({
+            id: productOptions.id,
+            name: productOptions.name,
+            position: productOptions.position,
+            values: productOptions.values,
+          })
+          .from(productOptions)
+          .where(eq(productOptions.productId, product.id))
+          .orderBy(asc(productOptions.position)),
+        db
+          .select({
+            id: variants.id,
+            sku: variants.sku,
+            price: variants.price,
+            compareAtPrice: variants.compareAtPrice,
+            costPrice: variants.costPrice,
+            stock: variants.stock,
+            weightG: variants.weightG,
+            barcode: variants.barcode,
+            optionValues: variants.optionValues,
+            imageId: variants.imageId,
+            isDefault: variants.isDefault,
+          })
+          .from(variants)
+          .where(
+            and(eq(variants.productId, product.id), isNull(variants.deletedAt)),
+          ),
+      ]);
+
+    return {
+      ...product,
+      brand: brandRows[0] ?? null,
+      categories: catRows,
+      images: imageRows,
+      options: optionRows,
+      variants: variantRows,
+    };
   },
   ["catalog-product-detail"],
   { tags: ["products"] },
@@ -240,7 +330,7 @@ export async function listInventoryVariants(): Promise<InventoryVariantRow[]> {
     .innerJoin(products, eq(variants.productId, products.id))
     .where(and(isNull(variants.deletedAt), isNull(products.deletedAt)))
     .orderBy(asc(variants.stock), asc(products.name))
-    .limit(200);
+    .limit(1000);
 }
 
 

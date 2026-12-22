@@ -8,6 +8,7 @@ import { z } from "zod";
 import { createAction } from "@/lib/action";
 import { getDb } from "@/lib/db";
 import { AppError } from "@/lib/errors";
+import { ensureSuppliersTable } from "@/modules/catalog/queries";
 import {
   brands,
   categories,
@@ -18,6 +19,7 @@ import {
   purchaseOrderItems,
   purchaseOrders,
   stockMovements,
+  suppliers,
   variants,
 } from "@/modules/catalog/schema";
 import {
@@ -34,7 +36,70 @@ import {
   deleteByIdSchema,
   productInputSchema,
   stockAdjustSchema,
+  supplierInputSchema,
 } from "@/modules/catalog/validators";
+
+export const upsertSupplierAction = createAction({
+  permission: "stock:adjust",
+  schema: supplierInputSchema,
+  revalidateTags: ["suppliers"],
+  audit: {
+    action: "upsert",
+    entity: "supplier",
+    getEntityId: (out: { id: string }) => out.id,
+  },
+  handler: async (input) => {
+    await ensureSuppliersTable();
+    const db = getDb();
+    const id = input.id ?? randomUUID();
+
+    if (input.id !== undefined) {
+      await db
+        .update(suppliers)
+        .set({
+          name: input.name,
+          phone: input.phone ?? null,
+          email: input.email ?? null,
+          address: input.address ?? null,
+          note: input.note ?? null,
+          status: input.status,
+          updatedAt: new Date(),
+        })
+        .where(eq(suppliers.id, input.id));
+    } else {
+      await db.insert(suppliers).values({
+        id,
+        name: input.name,
+        phone: input.phone ?? null,
+        email: input.email ?? null,
+        address: input.address ?? null,
+        note: input.note ?? null,
+        status: input.status,
+      });
+    }
+    return { id };
+  },
+});
+
+export const deleteSupplierAction = createAction({
+  permission: "stock:adjust",
+  schema: deleteByIdSchema,
+  revalidateTags: ["suppliers"],
+  audit: {
+    action: "delete",
+    entity: "supplier",
+    getEntityId: (out: { id: string }) => out.id,
+  },
+  handler: async (input) => {
+    await ensureSuppliersTable();
+    const db = getDb();
+    await db
+      .update(suppliers)
+      .set({ deletedAt: new Date(), updatedAt: new Date() })
+      .where(eq(suppliers.id, input.id));
+    return { id: input.id };
+  },
+});
 
 export const upsertBrandAction = createAction({
   permission: "brand:create",

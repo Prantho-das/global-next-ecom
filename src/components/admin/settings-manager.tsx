@@ -63,26 +63,33 @@ export function SettingsManager({
 }: SettingsManagerProps) {
   const router = useRouter();
   const logoFileRef = useRef<HTMLInputElement | null>(null);
+  const faviconFileRef = useRef<HTMLInputElement | null>(null);
   const [tab, setTab] = useState<SettingsTab>("general");
   const [cfg, setCfg] = useState<SiteSettingsConfig>(initialSettings);
-  const [uploadingLogo, setUploadingLogo] = useState(false);
+  const [uploadingField, setUploadingField] = useState<"logoUrl" | "faviconUrl" | null>(null);
   const [saving, setSaving] = useState(false);
 
-  async function handleStoreLogoUpload(e: ChangeEvent<HTMLInputElement>) {
+  async function handleSettingsImageUpload(
+    e: ChangeEvent<HTMLInputElement>,
+    field: "logoUrl" | "faviconUrl",
+  ) {
     const file = e.target.files?.[0];
     if (file === undefined) return;
-    setUploadingLogo(true);
+    setUploadingField(field);
     setStatusMsg(null);
     const fd = new FormData();
     fd.append("file", file);
     const res = await fetch("/api/upload", { method: "POST", body: fd });
     const data = (await res.json()) as { url?: string; error?: string };
-    setUploadingLogo(false);
+    setUploadingField(null);
     if (!res.ok || data.url === undefined) {
-      setStatusMsg({ ok: false, text: data.error ?? "Failed to upload logo" });
+      setStatusMsg({
+        ok: false,
+        text: data.error ?? `Failed to upload ${field === "logoUrl" ? "logo" : "favicon"}`,
+      });
       return;
     }
-    setCfg((prev) => ({ ...prev, logoUrl: data.url ?? "" }));
+    setCfg((prev) => ({ ...prev, [field]: data.url ?? "" }));
   }
   const [statusMsg, setStatusMsg] = useState<{
     ok: boolean;
@@ -325,16 +332,16 @@ export function SettingsManager({
                     type="file"
                     accept="image/jpeg,image/png,image/webp,image/avif"
                     className="hidden"
-                    onChange={handleStoreLogoUpload}
+                    onChange={(e) => handleSettingsImageUpload(e, "logoUrl")}
                   />
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
                       onClick={() => logoFileRef.current?.click()}
-                      disabled={uploadingLogo}
+                      disabled={uploadingField === "logoUrl"}
                       className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded text-xs font-semibold text-slate-700 whitespace-nowrap"
                     >
-                      {uploadingLogo ? "Uploading..." : "Upload Logo"}
+                      {uploadingField === "logoUrl" ? "Uploading..." : "Upload Logo"}
                     </button>
                     <input
                       type="text"
@@ -345,15 +352,32 @@ export function SettingsManager({
                   </div>
                 </div>
                 <div>
-                  <label className={LABEL_CLS}>Favicon URL</label>
+                  <label className={LABEL_CLS}>Favicon (Upload or URL)</label>
                   <input
-                    type="text"
-                    className={INPUT_CLS}
-                    value={cfg.faviconUrl}
-                    onChange={(e) =>
-                      setCfg({ ...cfg, faviconUrl: e.target.value })
-                    }
+                    ref={faviconFileRef}
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,image/avif"
+                    className="hidden"
+                    onChange={(e) => handleSettingsImageUpload(e, "faviconUrl")}
                   />
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => faviconFileRef.current?.click()}
+                      disabled={uploadingField === "faviconUrl"}
+                      className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded text-xs font-semibold text-slate-700 whitespace-nowrap"
+                    >
+                      {uploadingField === "faviconUrl" ? "Uploading..." : "Upload Favicon"}
+                    </button>
+                    <input
+                      type="text"
+                      className={INPUT_CLS}
+                      value={cfg.faviconUrl}
+                      onChange={(e) =>
+                        setCfg({ ...cfg, faviconUrl: e.target.value })
+                      }
+                    />
+                  </div>
                 </div>
                 <div>
                   <label className={LABEL_CLS}>Brand Primary Color</label>

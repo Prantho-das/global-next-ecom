@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { DragEvent, FormEvent } from "react";
 
 import { SearchableSelect } from "@/components/ui/searchable-select";
@@ -30,6 +30,10 @@ export function CategoriesManager({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  useEffect(() => {
+    setItems([...initialCategories]);
+  }, [initialCategories]);
+
   async function handleCreate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setSaving(true);
@@ -46,6 +50,22 @@ export function CategoriesManager({
       setError(res.message);
       return;
     }
+    const effSlug = slug.trim() || slugify(name);
+    const parentNode = items.find((c) => c.id === parentId);
+    setItems((prev) => [
+      ...prev,
+      {
+        id: res.data.id,
+        parentId: parentId === "" ? null : parentId,
+        name,
+        slug: effSlug,
+        status,
+        path: parentNode ? `${parentNode.path}/${effSlug}` : effSlug,
+        depth: parentNode ? parentNode.depth + 1 : 0,
+        position: prev.length,
+        seo: null,
+      },
+    ]);
     setName("");
     setSlug("");
     setSlugTouched(false);

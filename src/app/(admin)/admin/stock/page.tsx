@@ -8,6 +8,7 @@ import {
   listInventoryVariants,
   listPurchaseOrders,
   listStockMovementsCursor,
+  listSuppliersCached,
 } from "@/modules/catalog/queries";
 
 export const metadata: Metadata = {
@@ -21,10 +22,11 @@ export default async function AdminStockPage() {
     redirect("/admin");
   }
 
-  const [inventory, movementsPage, purchases] = await Promise.all([
+  const [inventory, movementsPage, purchases, suppliers] = await Promise.all([
     listInventoryVariants(),
     listStockMovementsCursor({}),
     listPurchaseOrders(),
+    listSuppliersCached(),
   ]);
 
   return (
@@ -39,6 +41,7 @@ export default async function AdminStockPage() {
           ...p,
           receivedAt: p.receivedAt.toISOString(),
         }))}
+        initialSuppliers={suppliers}
       />
     </section>
   );

@@ -24,6 +24,16 @@ export const brandInputSchema = z.object({
   seo: seoMetaSchema.optional(),
 });
 
+export const supplierInputSchema = z.object({
+  id: z.string().min(1).optional(),
+  name: z.string().trim().min(1, "Supplier name is required").max(191),
+  phone: z.string().trim().max(64).nullable().optional(),
+  email: z.string().trim().max(191).nullable().optional(),
+  address: z.string().trim().max(500).nullable().optional(),
+  note: z.string().trim().max(500).nullable().optional(),
+  status: z.enum(["active", "inactive"]).default("active"),
+});
+
 export const deleteByIdSchema = z.object({
   id: z.string().min(1),
 });

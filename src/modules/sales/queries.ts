@@ -18,6 +18,8 @@ import {
   brands,
   categories,
   productCategories,
+  productImages,
+  productOptions,
   products,
   reviews,
   variants,
@@ -328,43 +330,72 @@ export async function listStoreProductsCursor(opts: {
 export const getStoreProductBySlugCached = unstable_cache(
   async (slug: string) => {
     const db = getDb();
-    const product = await db.query.products.findFirst({
-      where: and(
-        eq(products.slug, slug),
-        eq(products.status, "active"),
-        isNull(products.deletedAt),
-      ),
-      with: {
-        brand: { columns: { id: true, name: true, slug: true } },
-        images: {
-          columns: { id: true, url: true, alt: true, position: true },
-          orderBy: (img, { asc: ascOrd }) => [ascOrd(img.position)],
-        },
-        options: {
-          columns: { id: true, name: true, position: true, values: true },
-          orderBy: (opt, { asc: ascOrd }) => [ascOrd(opt.position)],
-        },
-        variants: {
-          where: isNull(variants.deletedAt),
-          columns: {
-            id: true,
-            sku: true,
-            price: true,
-            compareAtPrice: true,
-            stock: true,
-            optionValues: true,
-            imageId: true,
-            isDefault: true,
-          },
-        },
-      },
-    });
-
+    const productRows = await db
+      .select()
+      .from(products)
+      .where(
+        and(
+          eq(products.slug, slug),
+          eq(products.status, "active"),
+          isNull(products.deletedAt),
+        ),
+      )
+      .limit(1);
+    const product = productRows[0];
     if (product === undefined) {
       return null;
     }
 
-    const [productReviews, related] = await Promise.all([
+    const [
+      brandRows,
+      imageRows,
+      optionRows,
+      variantRows,
+      productReviews,
+      related,
+    ] = await Promise.all([
+      product.brandId !== null
+        ? db
+            .select({ id: brands.id, name: brands.name, slug: brands.slug })
+            .from(brands)
+            .where(eq(brands.id, product.brandId))
+            .limit(1)
+        : Promise.resolve([]),
+      db
+        .select({
+          id: productImages.id,
+          url: productImages.url,
+          alt: productImages.alt,
+          position: productImages.position,
+        })
+        .from(productImages)
+        .where(eq(productImages.productId, product.id))
+        .orderBy(asc(productImages.position)),
+      db
+        .select({
+          id: productOptions.id,
+          name: productOptions.name,
+          position: productOptions.position,
+          values: productOptions.values,
+        })
+        .from(productOptions)
+        .where(eq(productOptions.productId, product.id))
+        .orderBy(asc(productOptions.position)),
+      db
+        .select({
+          id: variants.id,
+          sku: variants.sku,
+          price: variants.price,
+          compareAtPrice: variants.compareAtPrice,
+          stock: variants.stock,
+          optionValues: variants.optionValues,
+          imageId: variants.imageId,
+          isDefault: variants.isDefault,
+        })
+        .from(variants)
+        .where(
+          and(eq(variants.productId, product.id), isNull(variants.deletedAt)),
+        ),
       db
         .select({
           id: reviews.id,
@@ -417,6 +448,10 @@ export const getStoreProductBySlugCached = unstable_cache(
     return {
       product: {
         ...product,
+        brand: brandRows[0] ?? null,
+        images: imageRows,
+        options: optionRows,
+        variants: variantRows,
         reviews: productReviews,
       },
       related,

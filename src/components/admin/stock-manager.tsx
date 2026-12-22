@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { FormEvent } from "react";
@@ -10,7 +11,10 @@ import {
   adjustStockAction,
   createPurchaseOrderAction,
 } from "@/modules/catalog/actions";
-import type { InventoryVariantRow } from "@/modules/catalog/queries";
+import type {
+  InventoryVariantRow,
+  SupplierItem,
+} from "@/modules/catalog/queries";
 import type { StockMovementRow } from "@/modules/catalog/types";
 
 export interface PurchaseOrderSummary {
@@ -27,6 +31,7 @@ export interface StockManagerProps {
   initialInventory: readonly InventoryVariantRow[];
   initialMovements: readonly StockMovementRow[];
   initialPurchases: readonly PurchaseOrderSummary[];
+  initialSuppliers: readonly SupplierItem[];
 }
 
 interface PoLineDraft {
@@ -46,6 +51,7 @@ export function StockManager({
   initialInventory,
   initialMovements,
   initialPurchases,
+  initialSuppliers,
 }: StockManagerProps) {
   const router = useRouter();
   const [tab, setTab] = useState<"purchase" | "inventory" | "logs">("purchase");
@@ -54,6 +60,8 @@ export function StockManager({
     "all",
   );
 
+  const activeSuppliers = initialSuppliers.filter((s) => s.status === "active");
+  const [selectedSupplierId, setSelectedSupplierId] = useState("");
   const [supplierName, setSupplierName] = useState("");
   const [supplierPhone, setSupplierPhone] = useState("");
   const [poNote, setPoNote] = useState("");
@@ -123,6 +131,10 @@ export function StockManager({
 
   async function handleSubmitPo(e: FormEvent) {
     e.preventDefault();
+    if (supplierName.trim() === "") {
+      setError("Select a supplier first.");
+      return;
+    }
     if (poLines.length === 0) {
       setError("Add at least one item to the purchase order.");
       return;
@@ -146,6 +158,7 @@ export function StockManager({
       return;
     }
     const savedTotal = poTotalCost;
+    setSelectedSupplierId("");
     setSupplierName("");
     setSupplierPhone("");
     setPoNote("");
@@ -299,24 +312,45 @@ export function StockManager({
             <form onSubmit={handleSubmitPo} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className={LABEL_CLS}>Supplier Name</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. Dhaka Textile Ltd."
-                    className={INPUT_CLS}
-                    value={supplierName}
-                    onChange={(e) => setSupplierName(e.target.value)}
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="text-xs font-semibold text-slate-600">
+                      Supplier *
+                    </label>
+                    <Link
+                      href="/admin/suppliers"
+                      className="text-[11px] font-semibold text-indigo-600 hover:underline"
+                    >
+                      + Create Supplier
+                    </Link>
+                  </div>
+                  <SearchableSelect
+                    value={selectedSupplierId}
+                    onChange={(val) => {
+                      setSelectedSupplierId(val);
+                      const found = activeSuppliers.find((s) => s.id === val);
+                      setSupplierName(found?.name ?? "");
+                      setSupplierPhone(found?.phone ?? "");
+                    }}
+                    disabled={activeSuppliers.length === 0}
+                    placeholder={
+                      activeSuppliers.length === 0
+                        ? "No suppliers — create one first"
+                        : "Select supplier..."
+                    }
+                    options={activeSuppliers.map((s) => ({
+                      value: s.id,
+                      label: s.phone ? `${s.name} (${s.phone})` : s.name,
+                    }))}
                   />
                 </div>
                 <div>
-                  <label className={LABEL_CLS}>Supplier Phone (Optional)</label>
+                  <label className={LABEL_CLS}>Supplier Phone</label>
                   <input
                     type="text"
-                    placeholder="017..."
-                    className={INPUT_CLS}
+                    readOnly
+                    placeholder="Auto-filled from supplier"
+                    className={`${INPUT_CLS} bg-slate-100 text-slate-600`}
                     value={supplierPhone}
-                    onChange={(e) => setSupplierPhone(e.target.value)}
                   />
                 </div>
                 <div>

@@ -56,6 +56,11 @@ const INPUT_CLS =
   "w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition";
 const LABEL_CLS = "block text-xs font-semibold text-slate-600 mb-1";
 
+function toLocalDateTimeInput(date: Date): string {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
 export function CouponsManager({
   section = "all",
   coupons,
@@ -74,7 +79,10 @@ export function CouponsManager({
   const [campType, setCampType] = useState<"flash_sale" | "seasonal" | "bundle">("flash_sale");
   const [campDiscountType, setCampDiscountType] = useState<"percentage" | "fixed">("percentage");
   const [campValue, setCampValue] = useState("15");
-  const [campHours, setCampHours] = useState("24");
+  const [campStart, setCampStart] = useState(() => toLocalDateTimeInput(new Date()));
+  const [campEnd, setCampEnd] = useState(() =>
+    toLocalDateTimeInput(new Date(Date.now() + 24 * 3_600_000)),
+  );
 
   const currentYear = new Date().getUTCFullYear();
   const [evName, setEvName] = useState("");
@@ -130,16 +138,22 @@ export function CouponsManager({
 
   async function handleCreateCampaign(e: FormEvent) {
     e.preventDefault();
-    setSaving(true);
     setMsg(null);
-    const now = new Date();
-    const ends = new Date(
-      now.getTime() + (Number.parseInt(campHours || "24", 10) || 24) * 3_600_000,
-    );
+    const starts = new Date(campStart);
+    const ends = new Date(campEnd);
+    if (Number.isNaN(starts.getTime()) || Number.isNaN(ends.getTime())) {
+      setMsg({ ok: false, text: "Please select valid From and To date & time." });
+      return;
+    }
+    if (ends.getTime() <= starts.getTime()) {
+      setMsg({ ok: false, text: "End date & time must be after Start date & time." });
+      return;
+    }
+    setSaving(true);
     const res = await upsertCampaignAction({
       name: campName,
       type: campType,
-      startsAt: now.toISOString(),
+      startsAt: starts.toISOString(),
       endsAt: ends.toISOString(),
       discountType: campDiscountType,
       value: Number.parseInt(campValue || "15", 10),
@@ -396,7 +410,29 @@ export function CouponsManager({
                 onChange={(e) => setCampName(e.target.value)}
               />
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className={LABEL_CLS}>From (Date &amp; Time)</label>
+                <input
+                  type="datetime-local"
+                  required
+                  className={INPUT_CLS}
+                  value={campStart}
+                  onChange={(e) => setCampStart(e.target.value)}
+                />
+              </div>
+              <div>
+                <label className={LABEL_CLS}>To (Date &amp; Time)</label>
+                <input
+                  type="datetime-local"
+                  required
+                  className={INPUT_CLS}
+                  value={campEnd}
+                  onChange={(e) => setCampEnd(e.target.value)}
+                />
+              </div>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
                 <label className={LABEL_CLS}>Type</label>
                 <SearchableSelect
@@ -413,18 +449,6 @@ export function CouponsManager({
                   ]}
                 />
               </div>
-              <div>
-                <label className={LABEL_CLS}>Duration (Hours)</label>
-                <input
-                  type="number"
-                  min={1}
-                  className={INPUT_CLS}
-                  value={campHours}
-                  onChange={(e) => setCampHours(e.target.value)}
-                />
-              </div>
-            </div>
-            <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className={LABEL_CLS}>Discount Type</label>
                 <SearchableSelect
@@ -478,7 +502,7 @@ export function CouponsManager({
                     <th className="py-2.5 px-4">Name</th>
                     <th className="py-2.5 px-4">Type</th>
                     <th className="py-2.5 px-4">Status</th>
-                    <th className="py-2.5 px-4 text-right">Ends</th>
+                    <th className="py-2.5 px-4 text-right">From → To</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 text-xs">
@@ -489,8 +513,9 @@ export function CouponsManager({
                       </td>
                       <td className="py-2.5 px-4">{cp.type}</td>
                       <td className="py-2.5 px-4">{cp.status}</td>
-                      <td className="py-2.5 px-4 text-right text-slate-500">
-                        {cp.endsAt.slice(0, 10)}
+                      <td className="py-2.5 px-4 text-right text-slate-500 whitespace-nowrap">
+                        {new Date(cp.startsAt).toLocaleString()} →{" "}
+                        {new Date(cp.endsAt).toLocaleString()}
                       </td>
                     </tr>
                   ))}
