@@ -53,7 +53,7 @@ export function StoreHeader({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [desktopSidebarOpen, setDesktopSidebarOpen] = useState(true);
-  const resolvedLogo = logoUrl.trim() !== "" ? logoUrl : "/logo.png";
+  const hasLogo = logoUrl.trim() !== "";
 
   function handleToggleDesktopSidebar() {
     const next = !desktopSidebarOpen;
@@ -113,22 +113,25 @@ export function StoreHeader({
               href="/"
               className="flex items-center gap-2 sm:gap-2.5 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green rounded-default p-1"
             >
-              <Image
-                src={resolvedLogo}
-                alt={siteName}
-                width={44}
-                height={44}
-                className="h-9 sm:h-11 w-auto object-contain group-hover:scale-105 transition-transform duration-200"
-                priority
-              />
-              <div>
-                <span className="block text-lg sm:text-xl font-black tracking-tight text-brand-text group-hover:text-brand-green transition-colors leading-none font-serif">
-                  {siteName}
-                </span>
-                <span className="block text-[9px] sm:text-[10px] font-semibold text-brand-muted tracking-wider uppercase mt-0.5 line-clamp-1 max-w-[160px] sm:max-w-none">
-                  {tagline}
-                </span>
-              </div>
+              {hasLogo ? (
+                <Image
+                  src={logoUrl}
+                  alt={siteName}
+                  width={160}
+                  height={44}
+                  className="h-9 sm:h-11 w-auto max-w-[180px] object-contain group-hover:scale-105 transition-transform duration-200"
+                  priority
+                />
+              ) : (
+                <div>
+                  <span className="block text-lg sm:text-xl font-black tracking-tight text-brand-text group-hover:text-brand-green transition-colors leading-none font-serif">
+                    {siteName}
+                  </span>
+                  <span className="block text-[9px] sm:text-[10px] font-semibold text-brand-muted tracking-wider uppercase mt-0.5 line-clamp-1 max-w-[160px] sm:max-w-none">
+                    {tagline}
+                  </span>
+                </div>
+              )}
             </Link>
           </div>
 
@@ -379,14 +382,17 @@ export function StoreHeader({
           <div className="relative w-4/5 max-w-xs bg-white h-full shadow-2xl p-5 flex flex-col z-10">
             <div className="flex items-center justify-between pb-4 border-b border-slate-100">
               <div className="flex items-center gap-2">
-                <Image
-                  src={resolvedLogo}
-                  alt={siteName}
-                  width={32}
-                  height={32}
-                  className="h-8 w-auto"
-                />
-                <span className="font-bold text-[#0F2920]">মেনু</span>
+                {hasLogo ? (
+                  <Image
+                    src={logoUrl}
+                    alt={siteName}
+                    width={120}
+                    height={32}
+                    className="h-8 w-auto max-w-[140px] object-contain"
+                  />
+                ) : (
+                  <span className="font-bold text-[#0F2920]">{siteName}</span>
+                )}
               </div>
               <button
                 type="button"

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { DeleteProductButton } from "@/components/admin/delete-product-button";
 import { SearchableSelect } from "@/components/ui/searchable-select";
 import { getSession } from "@/lib/auth";
 import { checkPermission } from "@/lib/guard";
@@ -197,7 +198,7 @@ export default async function AdminProductsPage({
                     </td>
                     <td className="py-2.5 px-4">{item.variantCount}</td>
                     <td className="py-2.5 px-4 font-medium">{item.totalStock}</td>
-                    <td className="py-2.5 px-4 text-right">
+                    <td className="py-2.5 px-4 text-right space-x-2 whitespace-nowrap">
                       <Link
                         href={`/admin/products/${item.id}`}
                         className="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded text-xs font-semibold inline-flex items-center gap-1 transition"
@@ -205,6 +206,11 @@ export default async function AdminProductsPage({
                         <i className="ti ti-edit" />
                         <span>Edit</span>
                       </Link>
+                      <DeleteProductButton
+                        productId={item.id}
+                        productName={item.name}
+                        hasSales={item.soldCount > 0}
+                      />
                     </td>
                   </tr>
                 ))}

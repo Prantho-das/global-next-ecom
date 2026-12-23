@@ -3,14 +3,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
-import { SearchableSelect } from "@/components/ui/searchable-select";
+import { EditOrderForm } from "@/components/admin/edit-order-form";
+import { OrderActionsPanel } from "@/components/admin/order-actions-panel";
 import { getSession } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import { checkPermission } from "@/lib/guard";
 import { formatBdt } from "@/lib/money";
-import { enqueueCourierBookingAction } from "@/modules/courier/actions";
-import { transitionOrderAction } from "@/modules/order/actions";
-import { ORDER_STATUSES } from "@/modules/order/service";
+import { listInventoryVariants } from "@/modules/catalog/queries";
 import { orderEvents, orderItems, orders } from "@/modules/sales/schema";
 
 export const metadata: Metadata = {
@@ -39,13 +38,14 @@ export default async function AdminOrderDetailPage({
     notFound();
   }
 
-  const [items, events] = await Promise.all([
+  const [items, events, allVariants] = await Promise.all([
     db.select().from(orderItems).where(eq(orderItems.orderId, order.id)),
     db
       .select()
       .from(orderEvents)
       .where(eq(orderEvents.orderId, order.id))
       .orderBy(asc(orderEvents.createdAt)),
+    listInventoryVariants(),
   ]);
 
   return (
@@ -77,6 +77,29 @@ export default async function AdminOrderDetailPage({
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div className="lg:col-span-7 space-y-4">
+          <EditOrderForm
+            orderId={order.id}
+            initialCustomerName={order.shippingAddress.name}
+            initialCustomerPhone={order.shippingAddress.phone}
+            initialDivision={order.shippingAddress.division}
+            initialDistrict={order.shippingAddress.district}
+            initialThana={order.shippingAddress.thana}
+            initialLine={order.shippingAddress.line}
+            initialShippingFee={order.shippingFee}
+            initialDiscountTotal={order.discountTotal}
+            initialPaymentStatus={
+              order.paymentStatus as "pending" | "paid" | "failed" | "refunded"
+            }
+            initialNote={order.note ?? ""}
+            initialItems={items.map((it) => ({
+              variantId: it.variantId,
+              nameSnapshot: it.nameSnapshot,
+              skuSnapshot: it.skuSnapshot,
+              priceSnapshot: it.priceSnapshot,
+              qty: it.qty,
+            }))}
+            variants={allVariants}
+          />
           <div className="bg-white border border-slate-200/80 rounded p-4 shadow-sm space-y-4">
             <h3 className="text-base font-bold text-slate-900 m-0">Items</h3>
             <ul className="divide-y divide-slate-100 m-0 p-0 list-none">
@@ -126,54 +149,7 @@ export default async function AdminOrderDetailPage({
         </div>
 
         <div className="lg:col-span-5">
-          <div className="bg-white border border-slate-200/80 rounded p-4 shadow-sm space-y-4">
-            <h3 className="text-base font-bold text-slate-900 m-0">Actions</h3>
-            <form
-              action={async (formData: FormData) => {
-                "use server";
-                const toStatus = String(formData.get("toStatus") ?? "");
-                await transitionOrderAction({
-                  orderId: order.id,
-                  toStatus,
-                });
-              }}
-              className="space-y-3"
-            >
-              <label
-                htmlFor="ord-status-sel"
-                className="block text-xs font-semibold uppercase tracking-wider text-slate-500"
-              >
-                Transition Status
-              </label>
-              <SearchableSelect
-                id="ord-status-sel"
-                name="toStatus"
-                defaultValue={order.status}
-                triggerClassName="h-[38px] px-3.5"
-                options={ORDER_STATUSES.map((st) => ({ value: st, label: st }))}
-              />
-              <button
-                type="submit"
-                className="w-full py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm rounded shadow-md shadow-indigo-600/25 transition"
-              >
-                Update Status
-              </button>
-            </form>
-
-            <form
-              action={async () => {
-                "use server";
-                await enqueueCourierBookingAction({ orderId: order.id });
-              }}
-            >
-              <button
-                type="submit"
-                className="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm rounded shadow-md shadow-emerald-600/25 transition"
-              >
-                Queue Courier Booking
-              </button>
-            </form>
-          </div>
+          <OrderActionsPanel orderId={order.id} currentStatus={order.status} />
         </div>
       </div>
     </section>

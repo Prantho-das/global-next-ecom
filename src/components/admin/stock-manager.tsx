@@ -32,6 +32,7 @@ export interface StockManagerProps {
   initialMovements: readonly StockMovementRow[];
   initialPurchases: readonly PurchaseOrderSummary[];
   initialSuppliers: readonly SupplierItem[];
+  initialTab?: "purchase" | "inventory" | "logs";
 }
 
 interface PoLineDraft {
@@ -52,9 +53,10 @@ export function StockManager({
   initialMovements,
   initialPurchases,
   initialSuppliers,
+  initialTab = "purchase",
 }: StockManagerProps) {
   const router = useRouter();
-  const [tab, setTab] = useState<"purchase" | "inventory" | "logs">("purchase");
+  const [tab, setTab] = useState<"purchase" | "inventory" | "logs">(initialTab);
   const [search, setSearch] = useState("");
   const [stockFilter, setStockFilter] = useState<"all" | "in" | "low" | "out">(
     "all",

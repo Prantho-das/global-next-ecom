@@ -111,14 +111,73 @@ export function PdpClient({
   const [orderLoading, setOrderLoading] = useState(false);
   const [orderError, setOrderError] = useState<string | null>(null);
   const [idempotencyKey] = useState(() => crypto.randomUUID());
+  const [liveMap, setLiveMap] = useState<
+    Record<
+      string,
+      { price: number; compareAtPrice: number | null; stock: number; salePrice: number | null }
+    >
+  >({});
 
-  const selected = variants.find((v) => v.id === selectedId) ?? defaultVariant;
+  const baseSelected = variants.find((v) => v.id === selectedId) ?? defaultVariant;
+  const liveOverride = baseSelected !== null ? liveMap[baseSelected.id] : undefined;
+  const selected =
+    baseSelected !== null && liveOverride !== undefined
+      ? {
+          ...baseSelected,
+          price: liveOverride.price,
+          compareAtPrice: liveOverride.compareAtPrice,
+          stock: liveOverride.stock,
+        }
+      : baseSelected;
+  const activeSalePrice = liveOverride !== undefined ? liveOverride.salePrice : salePrice;
 
   useEffect(() => {
     if (selected?.imageId) {
       setActiveImageId(selected.imageId);
     }
   }, [selected?.id, selected?.imageId]);
+
+  useEffect(() => {
+    if (!selectedId) return;
+    let cancelled = false;
+    fetch(`/api/store/variant/${encodeURIComponent(selectedId)}`, {
+      cache: "no-store",
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then(
+        (
+          data: {
+            id?: string;
+            price?: number;
+            compareAtPrice?: number | null;
+            stock?: number;
+            salePrice?: number | null;
+          } | null,
+        ) => {
+          if (cancelled || data === null || typeof data.price !== "number" || typeof data.stock !== "number") {
+            return;
+          }
+          const vId = selectedId;
+          const nextPrice = data.price;
+          const nextCompare = data.compareAtPrice ?? null;
+          const nextStock = data.stock;
+          const nextSale = data.salePrice ?? null;
+          setLiveMap((prev) => ({
+            ...prev,
+            [vId]: {
+              price: nextPrice,
+              compareAtPrice: nextCompare,
+              stock: nextStock,
+              salePrice: nextSale,
+            },
+          }));
+        },
+      )
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedId]);
 
   const activeImage =
     images.find((im) => im.id === activeImageId) ?? images[0] ?? null;
@@ -131,7 +190,7 @@ export function PdpClient({
     );
   }
 
-  const effectivePrice = computeFlatUnitPrice(selected.price, salePrice);
+  const effectivePrice = computeFlatUnitPrice(selected.price, activeSalePrice);
   const outOfStock = selected.stock <= 0;
 
   const statesForCountry = Array.from(

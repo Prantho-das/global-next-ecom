@@ -40,6 +40,7 @@ const NAV_GROUPS: readonly NavGroup[] = [
       { href: "/admin/categories", label: "Categories", icon: "ti-category", permission: "category:view" },
       { href: "/admin/brands", label: "Brands", icon: "ti-tag", permission: "brand:view" },
       { href: "/admin/suppliers", label: "Suppliers", icon: "ti-building-store", permission: "stock:view" },
+      { href: "/admin/purchases", label: "Purchase Receive", icon: "ti-truck-loading", permission: "stock:view" },
       { href: "/admin/stock", label: "Stock", icon: "ti-box", permission: "stock:view" },
     ],
   },

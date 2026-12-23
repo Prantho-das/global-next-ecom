@@ -1063,6 +1063,83 @@ export function CmsManager({
                       </div>
                     )}
 
+                    {activeSection.type === "yearly_promotions" && (
+                      <div className="space-y-3 p-3 bg-white border border-slate-200 rounded">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-700">
+                            Yearly Events Display Controls
+                          </span>
+                          <a
+                            href="/admin/events"
+                            className="text-xs font-semibold text-indigo-600 hover:underline"
+                          >
+                            Manage Yearly Events &amp; Discounts →
+                          </a>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                          <div>
+                            <label className={LABEL_CLS}>Max Events</label>
+                            <input
+                              type="number"
+                              min={1}
+                              max={20}
+                              className={INPUT_CLS}
+                              value={activeSection.limit ?? 4}
+                              onChange={(e) =>
+                                updateSection(activeSection.id, (cur) => ({
+                                  ...cur,
+                                  limit: Math.max(
+                                    1,
+                                    Number.parseInt(e.target.value || "4", 10) || 4,
+                                  ),
+                                }))
+                              }
+                            />
+                          </div>
+                          <div>
+                            <label className={LABEL_CLS}>CTA Text</label>
+                            <input
+                              type="text"
+                              placeholder="সব অফার দেখুন →"
+                              className={INPUT_CLS}
+                              value={activeSection.buttonText ?? ""}
+                              onChange={(e) =>
+                                updateSection(activeSection.id, (cur) => ({
+                                  ...cur,
+                                  buttonText: e.target.value,
+                                }))
+                              }
+                            />
+                          </div>
+                          <div>
+                            <label className={LABEL_CLS}>Target Link</label>
+                            <input
+                              type="text"
+                              placeholder="/products"
+                              className={INPUT_CLS}
+                              value={activeSection.link ?? ""}
+                              onChange={(e) =>
+                                updateSection(activeSection.id, (cur) => ({
+                                  ...cur,
+                                  link: e.target.value,
+                                }))
+                              }
+                            />
+                          </div>
+                        </div>
+                        {renderImageField(
+                          "Fallback Banner Image (used if event has no image)",
+                          activeSection.image ?? "",
+                          `${activeSection.id}-ev-img`,
+                          (url) =>
+                            updateSection(activeSection.id, (cur) => ({
+                              ...cur,
+                              image: url,
+                            })),
+                        )}
+                      </div>
+                    )}
+
                     {activeSection.type === "promo_banner" && (
                       <div className="space-y-3 p-3 bg-white border border-slate-200 rounded">
                         {renderImageField(

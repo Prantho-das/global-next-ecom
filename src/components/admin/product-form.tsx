@@ -111,9 +111,6 @@ export function ProductForm({
   const [salePriceTaka, setSalePriceTaka] = useState(
     toTakaInput(initialProduct?.salePrice),
   );
-  const [compareAtPriceTaka, setCompareAtPriceTaka] = useState(
-    toTakaInput(initialProduct?.compareAtPrice),
-  );
 
   const [trackQty, setTrackQty] = useState(true);
   const [continueSelling, setContinueSelling] = useState(false);
@@ -391,9 +388,7 @@ export function ProductForm({
       description,
       basePrice: basePricePoisha,
       salePrice: salePriceTaka.trim() ? toPoisha(salePriceTaka) : null,
-      compareAtPrice: compareAtPriceTaka.trim()
-        ? toPoisha(compareAtPriceTaka)
-        : null,
+      compareAtPrice: initialProduct?.compareAtPrice ?? null,
       hasVariants,
       options: hasVariants ? options : [],
       variants: variants.map((v) => ({
@@ -678,10 +673,10 @@ export function ProductForm({
 
           <div className="bg-white border border-slate-200/80 rounded p-4 shadow-sm space-y-3">
             <h3 className="text-sm font-bold text-slate-900 m-0">Pricing</h3>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label htmlFor="prod-base-price" className={LABEL_CLS}>
-                  Price (৳)
+                  Regular Price (৳)
                 </label>
                 <div className="relative">
                   <span className="absolute left-3 top-1.5 text-slate-400 text-sm">
@@ -705,27 +700,8 @@ export function ProductForm({
                 </div>
               </div>
               <div>
-                <label htmlFor="prod-compare-price" className={LABEL_CLS}>
-                  Compare-at price (৳)
-                </label>
-                <div className="relative">
-                  <span className="absolute left-3 top-1.5 text-slate-400 text-sm">
-                    ৳
-                  </span>
-                  <input
-                    id="prod-compare-price"
-                    type="number"
-                    step="0.01"
-                    min={0}
-                    className={`${INPUT_CLS} pl-7`}
-                    value={compareAtPriceTaka}
-                    onChange={(e) => setCompareAtPriceTaka(e.target.value)}
-                  />
-                </div>
-              </div>
-              <div>
                 <label htmlFor="prod-sale-price" className={LABEL_CLS}>
-                  Sale price (৳)
+                  Sale Price (৳) (Optional)
                 </label>
                 <div className="relative">
                   <span className="absolute left-3 top-1.5 text-slate-400 text-sm">
@@ -748,7 +724,7 @@ export function ProductForm({
               <div className="pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label htmlFor="prod-cost-price" className={LABEL_CLS}>
-                    Cost per item (৳)
+                    Purchase / Cost Price (৳)
                   </label>
                   <div className="relative">
                     <span className="absolute left-3 top-1.5 text-slate-400 text-sm">
@@ -1081,6 +1057,7 @@ export function ProductForm({
                         <th className="py-2 px-3">Image</th>
                         <th className="py-2 px-3">Variant</th>
                         <th className="py-2 px-3">Price (৳)</th>
+                        <th className="py-2 px-3">Purchase Price (৳)</th>
                         <th className="py-2 px-3">Available</th>
                         <th className="py-2 px-3">SKU</th>
                         <th className="py-2 px-3">Default</th>
@@ -1248,6 +1225,26 @@ export function ProductForm({
                                 next[idx] = {
                                   ...v,
                                   price: toPoisha(e.target.value),
+                                };
+                                setVariants(next);
+                              }}
+                            />
+                          </td>
+                          <td className="py-2 px-3">
+                            <input
+                              type="number"
+                              step="0.01"
+                              min={0}
+                              aria-label={`Variant ${idx + 1} Purchase Price`}
+                              className={INPUT_CLS}
+                              value={toTakaInput(v.costPrice)}
+                              onChange={(e) => {
+                                const next = [...variants];
+                                next[idx] = {
+                                  ...v,
+                                  costPrice: e.target.value.trim()
+                                    ? toPoisha(e.target.value)
+                                    : null,
                                 };
                                 setVariants(next);
                               }}

@@ -89,8 +89,13 @@ export default async function StoreHomePage() {
       )}
       {activeSections.map((sec) => {
         if (sec.type === "yearly_promotions") {
-          const activeEvents = pricingCtx.specialDays;
+          const activeEvents =
+            typeof sec.limit === "number" && sec.limit > 0
+              ? pricingCtx.specialDays.slice(0, sec.limit)
+              : pricingCtx.specialDays;
           if (activeEvents.length === 0) return null;
+          const targetLink = sec.link?.trim() || "/products";
+          const ctaText = sec.buttonText?.trim() || "সব অফার দেখুন →";
           return (
             <section key={sec.id} className="space-y-4">
               {sec.title && (
@@ -106,23 +111,25 @@ export default async function StoreHomePage() {
                     )}
                   </div>
                   <Link
-                    href="/products"
+                    href={targetLink}
                     className="text-xs font-bold text-[#5F9118] hover:underline"
                   >
-                    সব অফার দেখুন →
+                    {ctaText}
                   </Link>
                 </div>
               )}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {activeEvents.map((ev) => (
+                {activeEvents.map((ev) => {
+                  const bannerImg = ev.bannerImage || sec.image || "";
+                  return (
                   <Link
                     key={ev.id}
-                    href="/products"
+                    href={targetLink}
                     className="relative rounded-2xl overflow-hidden border border-brand-border/20 shadow-card-sm bg-[#0F3F0D] text-white h-40 sm:h-48 group block"
                   >
-                    {ev.bannerImage && (
+                    {bannerImg !== "" && (
                       <Image
-                        src={ev.bannerImage}
+                        src={bannerImg}
                         alt={ev.name}
                         fill
                         unoptimized
@@ -146,7 +153,8 @@ export default async function StoreHomePage() {
                       )}
                     </div>
                   </Link>
-                ))}
+                  );
+                })}
               </div>
             </section>
           );

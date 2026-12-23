@@ -42,6 +42,7 @@ export default async function AdminStockPage() {
           receivedAt: p.receivedAt.toISOString(),
         }))}
         initialSuppliers={suppliers}
+        initialTab="inventory"
       />
     </section>
   );

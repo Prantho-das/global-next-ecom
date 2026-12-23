@@ -161,6 +161,12 @@ export async function listProductsCursor(opts: {
       createdAt: products.createdAt,
       variantCount: sql<number>`CAST(COUNT(${variants.id}) AS SIGNED)`,
       totalStock: sql<number>`CAST(COALESCE(SUM(${variants.stock}), 0) AS SIGNED)`,
+      soldCount: sql<number>`CAST(COALESCE((
+        SELECT COUNT(*)
+        FROM order_items oi
+        INNER JOIN variants v ON v.id = oi.variant_id
+        WHERE v.product_id = products.id
+      ), 0) AS SIGNED)`,
     })
     .from(products)
     .leftJoin(brands, eq(products.brandId, brands.id))

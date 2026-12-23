@@ -2,6 +2,7 @@ import { desc } from "drizzle-orm";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
+import { CourierManager } from "@/components/admin/courier-manager";
 import { getSession } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import { checkPermission } from "@/lib/guard";
@@ -41,15 +42,7 @@ export default async function AdminCourierPage() {
 
   return (
     <section aria-labelledby="courier-heading" className="space-y-4">
-      <div className="bg-white border border-slate-200/80 rounded p-4 shadow-sm">
-        <h2 id="courier-heading" className="text-base font-bold text-slate-900 m-0">
-          Courier Providers ({providers.length})
-        </h2>
-        <p className="text-sm text-slate-500 mt-2 mb-0">
-          {providers.map((p) => `${p.code} (${p.status})`).join(", ") ||
-            "No courier providers configured"}
-        </p>
-      </div>
+      <CourierManager providers={providers} />
 
       <div className="bg-white border border-slate-200/80 rounded shadow-sm overflow-hidden">
         <div className="p-4 border-b border-slate-200/80">

@@ -25,7 +25,7 @@ export function StoreFooter({
   categories = [],
   footerMenu = [],
 }: StoreFooterProps) {
-  const resolvedLogo = logoUrl.trim() !== "" ? logoUrl : "/logo.png";
+  const hasLogo = logoUrl.trim() !== "";
   const year = new Date().getFullYear();
 
   return (
@@ -39,16 +39,19 @@ export function StoreFooter({
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-10">
           <div className="col-span-2 md:col-span-1 space-y-3">
             <Link href="/" className="inline-flex items-center gap-2 group">
-              <Image
-                src={resolvedLogo}
-                alt={`${siteName} Logo`}
-                width={44}
-                height={44}
-                className="h-10 sm:h-11 w-auto object-contain bg-white rounded-xl p-1.5 group-hover:scale-105 transition-transform"
-              />
-              <span className="text-xl sm:text-2xl font-black font-serif text-white tracking-tight">
-                {siteName}
-              </span>
+              {hasLogo ? (
+                <Image
+                  src={logoUrl}
+                  alt={`${siteName} Logo`}
+                  width={160}
+                  height={48}
+                  className="h-10 sm:h-12 w-auto max-w-[180px] object-contain bg-white rounded-xl p-1.5 group-hover:scale-105 transition-transform"
+                />
+              ) : (
+                <span className="text-xl sm:text-2xl font-black font-serif text-white tracking-tight">
+                  {siteName}
+                </span>
+              )}
             </Link>
             <p className="text-xs sm:text-sm text-slate-300 leading-relaxed pr-2">
               {tagline}

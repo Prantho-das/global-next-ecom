@@ -9,7 +9,7 @@ import { createAction } from "@/lib/action";
 import { decryptSecret, encryptSecret } from "@/lib/crypto";
 import { getDb } from "@/lib/db";
 import { AppError } from "@/lib/errors";
-import { enqueueJob, registerJobHandler } from "@/lib/queue";
+import { registerJobHandler } from "@/lib/queue";
 import type { CourierCode } from "@/modules/courier/adapter";
 import { getCourierAdapter } from "@/modules/courier/adapters";
 import {
@@ -41,16 +41,16 @@ const settleCodSchema = z.object({
   totalFee: z.number().int().min(0),
 });
 
-registerJobHandler("courier.book", async (payload) => {
-  const orderId = String(payload["orderId"] ?? "");
-  if (orderId === "") {
-    return;
-  }
+async function bookOrderWithActiveCourier(orderId: string): Promise<{
+  provider: string;
+  trackingCode: string;
+}> {
   const db = getDb();
   const orderRows = await db
     .select({
       id: orders.id,
       number: orders.number,
+      status: orders.status,
       total: orders.total,
       paymentStatus: orders.paymentStatus,
       shippingAddress: orders.shippingAddress,
@@ -60,7 +60,7 @@ registerJobHandler("courier.book", async (payload) => {
     .limit(1);
   const order = orderRows[0];
   if (order === undefined) {
-    return;
+    throw new AppError("NOT_FOUND", "Order not found");
   }
 
   const provRows = await db
@@ -68,7 +68,10 @@ registerJobHandler("courier.book", async (payload) => {
     .from(courierProviders)
     .where(eq(courierProviders.status, "active"));
   if (provRows.length === 0) {
-    return;
+    throw new AppError(
+      "CONFLICT",
+      "No active courier provider configured. Add Steadfast, Pathao, or RedX in Settings → Courier APIs.",
+    );
   }
 
   const candidates = provRows.map((p, idx) => ({
@@ -113,12 +116,25 @@ registerJobHandler("courier.book", async (payload) => {
     await tx.insert(orderEvents).values({
       id: randomUUID(),
       orderId: order.id,
-      fromStatus: "processing",
+      fromStatus: order.status,
       toStatus: "shipped",
-      actor: "queue:courier.book",
+      actor: "admin:courier.book",
       note: `Booked with ${booked.provider}: ${booked.result.trackingCode}`,
     });
   });
+
+  return {
+    provider: booked.provider,
+    trackingCode: booked.result.trackingCode,
+  };
+}
+
+registerJobHandler("courier.book", async (payload) => {
+  const orderId = String(payload["orderId"] ?? "");
+  if (orderId === "") {
+    return;
+  }
+  await bookOrderWithActiveCourier(orderId);
 });
 
 export const upsertCourierProviderAction = createAction({
@@ -159,7 +175,10 @@ export const enqueueCourierBookingAction = createAction({
   audit: {
     action: "enqueue_booking",
     entity: "order",
-    getEntityId: (_out, input) => input.orderId,
+    getEntityId: (
+      _out: { queued: boolean; provider: string; trackingCode: string },
+      input,
+    ) => input.orderId,
   },
   handler: async (input) => {
     const db = getDb();
@@ -191,8 +210,12 @@ export const enqueueCourierBookingAction = createAction({
       assertFraudAllowsCourierBooking(checkRows[0].decision);
     }
 
-    const job = await enqueueJob("courier.book", { orderId: input.orderId });
-    return { queued: true, jobId: job.id };
+    const result = await bookOrderWithActiveCourier(input.orderId);
+    return {
+      queued: true,
+      provider: result.provider,
+      trackingCode: result.trackingCode,
+    };
   },
 });
 

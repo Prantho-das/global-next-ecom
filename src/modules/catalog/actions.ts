@@ -22,6 +22,7 @@ import {
   suppliers,
   variants,
 } from "@/modules/catalog/schema";
+import { orderItems } from "@/modules/sales/schema";
 import {
   buildCategoryPath,
   computeCategoryDepth,
@@ -467,9 +468,21 @@ export const deleteProductAction = createAction({
   },
   handler: async (input) => {
     const db = getDb();
+    const soldRows = await db
+      .select({ id: orderItems.id })
+      .from(orderItems)
+      .innerJoin(variants, eq(orderItems.variantId, variants.id))
+      .where(eq(variants.productId, input.id))
+      .limit(1);
+    if (soldRows.length > 0) {
+      throw new AppError(
+        "CONFLICT",
+        "Cannot delete product because it already has sales/orders.",
+      );
+    }
     await db
       .update(products)
-      .set({ deletedAt: new Date(), updatedAt: new Date() })
+      .set({ deletedAt: new Date(), status: "archived", updatedAt: new Date() })
       .where(eq(products.id, input.id));
     return { id: input.id };
   },
