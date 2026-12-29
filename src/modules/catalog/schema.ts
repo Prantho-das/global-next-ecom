@@ -289,6 +289,23 @@ export const variantsRelations = relations(variants, ({ one, many }) => ({
   stockMovements: many(stockMovements),
 }));
 
+export const suppliers = mysqlTable(
+  "suppliers",
+  {
+    id: varchar("id", { length: 191 }).primaryKey(),
+    name: varchar("name", { length: 191 }).notNull(),
+    phone: varchar("phone", { length: 64 }),
+    email: varchar("email", { length: 191 }),
+    address: text("address"),
+    note: text("note"),
+    status: varchar("status", { length: 32 }).notNull().default("active"),
+    deletedAt: timestamp("deleted_at"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  },
+  (table) => [index("suppliers_status_idx").on(table.status)],
+);
+
 export const purchaseOrders = mysqlTable(
   "purchase_orders",
   {

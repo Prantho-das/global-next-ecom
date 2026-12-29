@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import type { DragEvent, FormEvent, KeyboardEvent } from "react";
 
+import { SearchableSelect } from "@/components/ui/searchable-select";
 import { formatBdt } from "@/lib/money";
 import { upsertProductAction } from "@/modules/catalog/actions";
 import {
@@ -109,9 +110,6 @@ export function ProductForm({
   );
   const [salePriceTaka, setSalePriceTaka] = useState(
     toTakaInput(initialProduct?.salePrice),
-  );
-  const [compareAtPriceTaka, setCompareAtPriceTaka] = useState(
-    toTakaInput(initialProduct?.compareAtPrice),
   );
 
   const [trackQty, setTrackQty] = useState(true);
@@ -390,9 +388,7 @@ export function ProductForm({
       description,
       basePrice: basePricePoisha,
       salePrice: salePriceTaka.trim() ? toPoisha(salePriceTaka) : null,
-      compareAtPrice: compareAtPriceTaka.trim()
-        ? toPoisha(compareAtPriceTaka)
-        : null,
+      compareAtPrice: initialProduct?.compareAtPrice ?? null,
       hasVariants,
       options: hasVariants ? options : [],
       variants: variants.map((v) => ({
@@ -677,10 +673,10 @@ export function ProductForm({
 
           <div className="bg-white border border-slate-200/80 rounded p-4 shadow-sm space-y-3">
             <h3 className="text-sm font-bold text-slate-900 m-0">Pricing</h3>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label htmlFor="prod-base-price" className={LABEL_CLS}>
-                  Price (৳)
+                  Regular Price (৳)
                 </label>
                 <div className="relative">
                   <span className="absolute left-3 top-1.5 text-slate-400 text-sm">
@@ -704,27 +700,8 @@ export function ProductForm({
                 </div>
               </div>
               <div>
-                <label htmlFor="prod-compare-price" className={LABEL_CLS}>
-                  Compare-at price (৳)
-                </label>
-                <div className="relative">
-                  <span className="absolute left-3 top-1.5 text-slate-400 text-sm">
-                    ৳
-                  </span>
-                  <input
-                    id="prod-compare-price"
-                    type="number"
-                    step="0.01"
-                    min={0}
-                    className={`${INPUT_CLS} pl-7`}
-                    value={compareAtPriceTaka}
-                    onChange={(e) => setCompareAtPriceTaka(e.target.value)}
-                  />
-                </div>
-              </div>
-              <div>
                 <label htmlFor="prod-sale-price" className={LABEL_CLS}>
-                  Sale price (৳)
+                  Sale Price (৳) (Optional)
                 </label>
                 <div className="relative">
                   <span className="absolute left-3 top-1.5 text-slate-400 text-sm">
@@ -747,7 +724,7 @@ export function ProductForm({
               <div className="pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label htmlFor="prod-cost-price" className={LABEL_CLS}>
-                    Cost per item (৳)
+                    Purchase / Cost Price (৳)
                   </label>
                   <div className="relative">
                     <span className="absolute left-3 top-1.5 text-slate-400 text-sm">
@@ -892,17 +869,16 @@ export function ProductForm({
                         updateSingleVariant({ weightG: g });
                       }}
                     />
-                    <select
-                      aria-label="Weight unit"
+                    <SearchableSelect
                       value={weightUnit}
-                      onChange={(e) =>
-                        setWeightUnit(e.target.value as "g" | "kg")
-                      }
-                      className="px-2.5 py-1.5 bg-white border border-slate-300 rounded text-sm"
-                    >
-                      <option value="g">g</option>
-                      <option value="kg">kg</option>
-                    </select>
+                      onChange={(val) => setWeightUnit(val as "g" | "kg")}
+                      className="w-24 shrink-0"
+                      triggerClassName="bg-white border-slate-300"
+                      options={[
+                        { value: "g", label: "g" },
+                        { value: "kg", label: "kg" },
+                      ]}
+                    />
                   </div>
                 </div>
               )}
@@ -1081,6 +1057,7 @@ export function ProductForm({
                         <th className="py-2 px-3">Image</th>
                         <th className="py-2 px-3">Variant</th>
                         <th className="py-2 px-3">Price (৳)</th>
+                        <th className="py-2 px-3">Purchase Price (৳)</th>
                         <th className="py-2 px-3">Available</th>
                         <th className="py-2 px-3">SKU</th>
                         <th className="py-2 px-3">Default</th>
@@ -1256,6 +1233,26 @@ export function ProductForm({
                           <td className="py-2 px-3">
                             <input
                               type="number"
+                              step="0.01"
+                              min={0}
+                              aria-label={`Variant ${idx + 1} Purchase Price`}
+                              className={INPUT_CLS}
+                              value={toTakaInput(v.costPrice)}
+                              onChange={(e) => {
+                                const next = [...variants];
+                                next[idx] = {
+                                  ...v,
+                                  costPrice: e.target.value.trim()
+                                    ? toPoisha(e.target.value)
+                                    : null,
+                                };
+                                setVariants(next);
+                              }}
+                            />
+                          </td>
+                          <td className="py-2 px-3">
+                            <input
+                              type="number"
                               aria-label={`Variant ${idx + 1} Stock`}
                               className={INPUT_CLS}
                               value={v.stock}
@@ -1386,17 +1383,16 @@ export function ProductForm({
         <div className="lg:col-span-4 space-y-4">
           <div className="bg-white border border-slate-200/80 rounded p-4 shadow-sm space-y-3">
             <h3 className="text-sm font-bold text-slate-900 m-0">Status</h3>
-            <select
+            <SearchableSelect
               id="prod-status"
-              aria-label="Product status"
-              className={INPUT_CLS}
               value={status}
-              onChange={(e) => setStatus(e.target.value as ProductStatus)}
-            >
-              <option value="active">Active</option>
-              <option value="draft">Draft</option>
-              <option value="archived">Archived</option>
-            </select>
+              onChange={(val) => setStatus(val as ProductStatus)}
+              options={[
+                { value: "active", label: "Active" },
+                { value: "draft", label: "Draft" },
+                { value: "archived", label: "Archived" },
+              ]}
+            />
           </div>
 
           <div className="bg-white border border-slate-200/80 rounded p-4 shadow-sm space-y-2.5">
@@ -1454,19 +1450,15 @@ export function ProductForm({
               <label htmlFor="prod-brand" className={LABEL_CLS}>
                 Brand
               </label>
-              <select
+              <SearchableSelect
                 id="prod-brand"
-                className={INPUT_CLS}
                 value={brandId}
-                onChange={(e) => setBrandId(e.target.value)}
-              >
-                <option value="">None</option>
-                {brands.map((b) => (
-                  <option key={b.id} value={b.id}>
-                    {b.name}
-                  </option>
-                ))}
-              </select>
+                onChange={setBrandId}
+                options={[
+                  { value: "", label: "None" },
+                  ...brands.map((b) => ({ value: b.id, label: b.name })),
+                ]}
+              />
             </div>
 
             <div>

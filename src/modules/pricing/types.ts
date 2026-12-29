@@ -1,4 +1,4 @@
-export type DiscountType = "pct" | "flat";
+export type DiscountType = "pct" | "flat" | "percentage" | "fixed";
 export type TargetScope = "all" | "product" | "category" | "brand";
 
 export interface PricingLineInput {
@@ -32,6 +32,8 @@ export interface ActiveSpecialDayInput {
   startsAt: Date;
   endsAt: Date;
   banner?: string | null;
+  bannerImage?: string | null;
+  productIds?: readonly string[] | null;
   discountType: DiscountType;
   value: number;
   maxDiscount: number | null;

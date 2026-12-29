@@ -2,7 +2,7 @@
 
 import { randomUUID } from "crypto";
 
-import { and, eq, inArray, isNull } from "drizzle-orm";
+import { and, eq, gte, inArray, isNull, or, sql } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { z } from "zod";
 
@@ -17,6 +17,8 @@ import {
   verifyOtpCode,
 } from "@/modules/auth/otp-service";
 import { products, productCategories, stockMovements, variants } from "@/modules/catalog/schema";
+import { blacklist, fraudChecks, fraudRules } from "@/modules/fraud/schema";
+import { DEFAULT_FRAUD_RULES, evaluateFraudRisk } from "@/modules/fraud/service";
 import { emitNotification } from "@/modules/notify/bus";
 import { sendServerConversionEvent } from "@/modules/marketing/capi";
 import {
@@ -524,9 +526,65 @@ export const placeCodOrderAction = createAction({
 
             const prefix = siteSettings.orderPrefix.trim() || "ORD";
             const orderNumber = orderData.orderNumber.replace(/^ORD-/, `${prefix}-`);
-            const orderStatus = siteSettings.autoConfirmOrders
-              ? "confirmed"
-              : "pending";
+
+            const blCondition =
+              ctx.ip !== null && ctx.ip !== ""
+                ? or(
+                    and(eq(blacklist.type, "phone"), eq(blacklist.value, normalizedPhone)),
+                    and(eq(blacklist.type, "ip"), eq(blacklist.value, ctx.ip)),
+                  )
+                : and(eq(blacklist.type, "phone"), eq(blacklist.value, normalizedPhone));
+
+            const since24h = new Date(Date.now() - 86_400_000);
+            const [blHits, recentPhoneOrders, dbRules, priorCustomerOrders] =
+              await Promise.all([
+                tx
+                  .select({ id: blacklist.id })
+                  .from(blacklist)
+                  .where(blCondition)
+                  .limit(1),
+                tx
+                  .select({ count: sql<number>`CAST(COUNT(*) AS SIGNED)` })
+                  .from(orders)
+                  .where(
+                    and(
+                      eq(orders.customerId, customerId),
+                      gte(orders.createdAt, since24h),
+                    ),
+                  ),
+                tx.select().from(fraudRules),
+                tx
+                  .select({ id: orders.id })
+                  .from(orders)
+                  .where(eq(orders.customerId, customerId))
+                  .limit(1),
+              ]);
+
+            const maxLineQty = orderData.items.reduce(
+              (mx, it) => Math.max(mx, it.qty),
+              0,
+            );
+            const fraudResult = evaluateFraudRisk({
+              phone: normalizedPhone,
+              addressLine: input.line,
+              isNewCustomer: priorCustomerOrders.length === 0,
+              paymentMethod: "cod",
+              orderTotalPoisha: breakdown.total,
+              maxLineQty,
+              blacklistHit: blHits.length > 0,
+              ordersLast24hByPhone: recentPhoneOrders[0]?.count ?? 0,
+              ordersLast1hByIp: 0,
+              distinctPhonesOnDevice: 1,
+              courierStats: null,
+              rules: dbRules.length > 0 ? dbRules : DEFAULT_FRAUD_RULES,
+            });
+
+            const orderStatus =
+              fraudResult.decision === "hold"
+                ? "on_hold"
+                : siteSettings.autoConfirmOrders
+                  ? "confirmed"
+                  : "pending";
             finalTotal = breakdown.total;
             finalOrderNumber = orderNumber;
 
@@ -552,6 +610,13 @@ export const placeCodOrderAction = createAction({
               note: input.note ?? null,
               ip: ctx.ip,
               idempotencyKey: orderData.idempotencyKey,
+            });
+            await tx.insert(fraudChecks).values({
+              id: randomUUID(),
+              orderId: orderData.orderId,
+              score: fraudResult.score,
+              decision: fraudResult.decision,
+              signals: fraudResult.signals,
             });
             await tx.insert(orderItems).values(
               orderData.items.map((item, idx) => ({

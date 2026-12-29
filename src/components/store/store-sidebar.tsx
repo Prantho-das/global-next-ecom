@@ -152,7 +152,7 @@ export function StoreSidebar({
                 <li key={category.id} className="flex flex-col">
                   <div className="flex items-center justify-between px-4 py-2.5 hover:bg-[#EBF7EF]/50 transition-colors group select-none">
                     <Link
-                      href={`/products?category=${encodeURIComponent(category.slug)}`}
+                      href={`/category/${encodeURIComponent(category.slug)}`}
                       className="flex items-center gap-2.5 truncate flex-1 min-w-0"
                     >
                       <Icon className="w-4 h-4 text-slate-400 group-hover:text-[#5F9118] transition-colors shrink-0" />
@@ -182,7 +182,7 @@ export function StoreSidebar({
                       {category.subcategories?.map((sub, idx) => (
                         <Link
                           key={idx}
-                          href={`/products?category=${encodeURIComponent(sub.slug)}`}
+                          href={`/category/${encodeURIComponent(sub.slug)}`}
                           className="flex items-center justify-between py-1.5 px-2.5 rounded-md text-xs font-medium text-slate-600 hover:text-[#5F9118] hover:bg-white transition-colors"
                         >
                           <span className="truncate">• {sub.label}</span>
@@ -261,7 +261,7 @@ export function StoreSidebar({
               {categories.map((category) => (
                 <Link
                   key={category.id}
-                  href={`/products?category=${encodeURIComponent(category.slug)}`}
+                  href={`/category/${encodeURIComponent(category.slug)}`}
                   onClick={() => setMobileOpen(false)}
                   className="w-full text-left py-2 px-3 rounded-lg hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center justify-between"
                 >

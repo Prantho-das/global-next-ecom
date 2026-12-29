@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { FormEvent } from "react";
 
+import { SearchableSelect } from "@/components/ui/searchable-select";
 import { formatBdt } from "@/lib/money";
 import {
   createSpecialDayAction,
@@ -39,8 +40,15 @@ export interface CouponsManagerProps {
     startsAt: string;
     endsAt: string;
     banner: string | null;
+    bannerImage?: string | null;
+    productIds?: readonly string[];
     discountType: string;
     value: number;
+  }>;
+  products?: ReadonlyArray<{
+    id: string;
+    name: string;
+    slug: string;
   }>;
 }
 
@@ -48,11 +56,17 @@ const INPUT_CLS =
   "w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition";
 const LABEL_CLS = "block text-xs font-semibold text-slate-600 mb-1";
 
+function toLocalDateTimeInput(date: Date): string {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
 export function CouponsManager({
   section = "all",
   coupons,
   campaigns,
   specialDays,
+  products = [],
 }: CouponsManagerProps) {
   const router = useRouter();
   const [code, setCode] = useState("");
@@ -65,7 +79,10 @@ export function CouponsManager({
   const [campType, setCampType] = useState<"flash_sale" | "seasonal" | "bundle">("flash_sale");
   const [campDiscountType, setCampDiscountType] = useState<"percentage" | "fixed">("percentage");
   const [campValue, setCampValue] = useState("15");
-  const [campHours, setCampHours] = useState("24");
+  const [campStart, setCampStart] = useState(() => toLocalDateTimeInput(new Date()));
+  const [campEnd, setCampEnd] = useState(() =>
+    toLocalDateTimeInput(new Date(Date.now() + 24 * 3_600_000)),
+  );
 
   const currentYear = new Date().getUTCFullYear();
   const [evName, setEvName] = useState("");
@@ -74,6 +91,10 @@ export function CouponsManager({
   const [evDiscountType, setEvDiscountType] = useState<"percentage" | "fixed">("percentage");
   const [evValue, setEvValue] = useState("16");
   const [evBanner, setEvBanner] = useState("");
+  const [evBannerImage, setEvBannerImage] = useState("");
+  const [evUploading, setEvUploading] = useState(false);
+  const [evProductIds, setEvProductIds] = useState<string[]>([]);
+  const [evProductSearch, setEvProductSearch] = useState("");
 
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [saving, setSaving] = useState(false);
@@ -117,16 +138,22 @@ export function CouponsManager({
 
   async function handleCreateCampaign(e: FormEvent) {
     e.preventDefault();
-    setSaving(true);
     setMsg(null);
-    const now = new Date();
-    const ends = new Date(
-      now.getTime() + (Number.parseInt(campHours || "24", 10) || 24) * 3_600_000,
-    );
+    const starts = new Date(campStart);
+    const ends = new Date(campEnd);
+    if (Number.isNaN(starts.getTime()) || Number.isNaN(ends.getTime())) {
+      setMsg({ ok: false, text: "Please select valid From and To date & time." });
+      return;
+    }
+    if (ends.getTime() <= starts.getTime()) {
+      setMsg({ ok: false, text: "End date & time must be after Start date & time." });
+      return;
+    }
+    setSaving(true);
     const res = await upsertCampaignAction({
       name: campName,
       type: campType,
-      startsAt: now.toISOString(),
+      startsAt: starts.toISOString(),
       endsAt: ends.toISOString(),
       discountType: campDiscountType,
       value: Number.parseInt(campValue || "15", 10),
@@ -151,6 +178,8 @@ export function CouponsManager({
       startsAt: `${evDate}T00:00:00Z`,
       endsAt: `${evEndDate}T23:59:59Z`,
       banner: evBanner.trim() || null,
+      bannerImage: evBannerImage.trim() || null,
+      productIds: evProductIds,
       discountType: evDiscountType,
       value: Number.parseInt(evValue || "10", 10),
     });
@@ -161,8 +190,38 @@ export function CouponsManager({
     }
     setEvName("");
     setEvBanner("");
+    setEvBannerImage("");
+    setEvProductIds([]);
+    setEvProductSearch("");
     setMsg({ ok: true, text: "Yearly event promotion scheduled." });
     router.refresh();
+  }
+
+  async function handleBannerUpload(file: File | null) {
+    if (!file) return;
+    setEvUploading(true);
+    setMsg(null);
+    const fd = new FormData();
+    fd.append("file", file);
+    try {
+      const res = await fetch("/api/upload", { method: "POST", body: fd });
+      const data = (await res.json()) as { url?: string; error?: string };
+      if (!res.ok || !data.url) {
+        setMsg({ ok: false, text: data.error || "Banner image upload failed." });
+      } else {
+        setEvBannerImage(data.url);
+      }
+    } catch {
+      setMsg({ ok: false, text: "Banner image upload failed." });
+    } finally {
+      setEvUploading(false);
+    }
+  }
+
+  function toggleEventProduct(pid: string) {
+    setEvProductIds((prev) =>
+      prev.includes(pid) ? prev.filter((id) => id !== pid) : [...prev, pid],
+    );
   }
 
   async function handleSeedYearlyEvents() {
@@ -226,16 +285,14 @@ export function CouponsManager({
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className={LABEL_CLS}>Type</label>
-                <select
-                  className={INPUT_CLS}
+                <SearchableSelect
                   value={type}
-                  onChange={(e) =>
-                    setType(e.target.value as "percentage" | "fixed")
-                  }
-                >
-                  <option value="percentage">Percentage (%)</option>
-                  <option value="fixed">Fixed (Poisha)</option>
-                </select>
+                  onChange={(val) => setType(val as "percentage" | "fixed")}
+                  options={[
+                    { value: "percentage", label: "Percentage (%)" },
+                    { value: "fixed", label: "Fixed (Poisha)" },
+                  ]}
+                />
               </div>
               <div>
                 <label className={LABEL_CLS}>Value</label>
@@ -353,49 +410,57 @@ export function CouponsManager({
                 onChange={(e) => setCampName(e.target.value)}
               />
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className={LABEL_CLS}>Type</label>
-                <select
+                <label className={LABEL_CLS}>From (Date &amp; Time)</label>
+                <input
+                  type="datetime-local"
+                  required
                   className={INPUT_CLS}
-                  value={campType}
-                  onChange={(e) =>
-                    setCampType(
-                      e.target.value as "flash_sale" | "seasonal" | "bundle",
-                    )
-                  }
-                >
-                  <option value="flash_sale">Flash Sale</option>
-                  <option value="seasonal">Seasonal</option>
-                  <option value="bundle">Bundle</option>
-                </select>
+                  value={campStart}
+                  onChange={(e) => setCampStart(e.target.value)}
+                />
               </div>
               <div>
-                <label className={LABEL_CLS}>Duration (Hours)</label>
+                <label className={LABEL_CLS}>To (Date &amp; Time)</label>
                 <input
-                  type="number"
-                  min={1}
+                  type="datetime-local"
+                  required
                   className={INPUT_CLS}
-                  value={campHours}
-                  onChange={(e) => setCampHours(e.target.value)}
+                  value={campEnd}
+                  onChange={(e) => setCampEnd(e.target.value)}
                 />
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label className={LABEL_CLS}>Discount Type</label>
-                <select
-                  className={INPUT_CLS}
-                  value={campDiscountType}
-                  onChange={(e) =>
-                    setCampDiscountType(
-                      e.target.value as "percentage" | "fixed",
+                <label className={LABEL_CLS}>Type</label>
+                <SearchableSelect
+                  value={campType}
+                  onChange={(val) =>
+                    setCampType(
+                      val as "flash_sale" | "seasonal" | "bundle",
                     )
                   }
-                >
-                  <option value="percentage">Percentage (%)</option>
-                  <option value="fixed">Fixed (Poisha)</option>
-                </select>
+                  options={[
+                    { value: "flash_sale", label: "Flash Sale" },
+                    { value: "seasonal", label: "Seasonal" },
+                    { value: "bundle", label: "Bundle" },
+                  ]}
+                />
+              </div>
+              <div>
+                <label className={LABEL_CLS}>Discount Type</label>
+                <SearchableSelect
+                  value={campDiscountType}
+                  onChange={(val) =>
+                    setCampDiscountType(val as "percentage" | "fixed")
+                  }
+                  options={[
+                    { value: "percentage", label: "Percentage (%)" },
+                    { value: "fixed", label: "Fixed (Poisha)" },
+                  ]}
+                />
               </div>
               <div>
                 <label className={LABEL_CLS}>Discount Value</label>
@@ -437,7 +502,7 @@ export function CouponsManager({
                     <th className="py-2.5 px-4">Name</th>
                     <th className="py-2.5 px-4">Type</th>
                     <th className="py-2.5 px-4">Status</th>
-                    <th className="py-2.5 px-4 text-right">Ends</th>
+                    <th className="py-2.5 px-4 text-right">From → To</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 text-xs">
@@ -448,8 +513,9 @@ export function CouponsManager({
                       </td>
                       <td className="py-2.5 px-4">{cp.type}</td>
                       <td className="py-2.5 px-4">{cp.status}</td>
-                      <td className="py-2.5 px-4 text-right text-slate-500">
-                        {cp.endsAt.slice(0, 10)}
+                      <td className="py-2.5 px-4 text-right text-slate-500 whitespace-nowrap">
+                        {new Date(cp.startsAt).toLocaleString()} →{" "}
+                        {new Date(cp.endsAt).toLocaleString()}
                       </td>
                     </tr>
                   ))}
@@ -514,16 +580,16 @@ export function CouponsManager({
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className={LABEL_CLS}>Discount Type</label>
-                <select
-                  className={INPUT_CLS}
+                <SearchableSelect
                   value={evDiscountType}
-                  onChange={(e) =>
-                    setEvDiscountType(e.target.value as "percentage" | "fixed")
+                  onChange={(val) =>
+                    setEvDiscountType(val as "percentage" | "fixed")
                   }
-                >
-                  <option value="percentage">Percentage (%)</option>
-                  <option value="fixed">Fixed (Poisha)</option>
-                </select>
+                  options={[
+                    { value: "percentage", label: "Percentage (%)" },
+                    { value: "fixed", label: "Fixed (Poisha)" },
+                  ]}
+                />
               </div>
               <div>
                 <label className={LABEL_CLS}>Discount Value</label>
@@ -538,7 +604,7 @@ export function CouponsManager({
               </div>
             </div>
             <div>
-              <label className={LABEL_CLS}>Storefront Promo Banner</label>
+              <label className={LABEL_CLS}>Storefront Promo Banner Text</label>
               <input
                 type="text"
                 placeholder="16 December Victory Day: 16% OFF!"
@@ -546,6 +612,87 @@ export function CouponsManager({
                 value={evBanner}
                 onChange={(e) => setEvBanner(e.target.value)}
               />
+            </div>
+            <div>
+              <label className={LABEL_CLS}>Banner Image (URL or Upload)</label>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  placeholder="/uploads/event-banner.jpg"
+                  className={INPUT_CLS}
+                  value={evBannerImage}
+                  onChange={(e) => setEvBannerImage(e.target.value)}
+                />
+                <label className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded text-xs font-semibold text-slate-700 cursor-pointer shrink-0 flex items-center">
+                  {evUploading ? "Uploading..." : "Upload"}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) =>
+                      void handleBannerUpload(e.target.files?.[0] ?? null)
+                    }
+                  />
+                </label>
+              </div>
+              {evBannerImage.trim() !== "" && (
+                <img
+                  src={evBannerImage}
+                  alt="Event Banner Preview"
+                  className="mt-2 h-20 w-full object-cover rounded border border-slate-200"
+                />
+              )}
+            </div>
+            <div>
+              <div className="flex items-center justify-between mb-1">
+                <label className="text-xs font-semibold text-slate-600">
+                  Target Products ({evProductIds.length === 0 ? "All Products" : `${evProductIds.length} selected`})
+                </label>
+                {evProductIds.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setEvProductIds([])}
+                    className="text-[11px] text-rose-600 hover:underline font-semibold"
+                  >
+                    Clear
+                  </button>
+                )}
+              </div>
+              <input
+                type="search"
+                placeholder="Search products..."
+                className={`${INPUT_CLS} mb-1.5`}
+                value={evProductSearch}
+                onChange={(e) => setEvProductSearch(e.target.value)}
+              />
+              <div className="max-h-36 overflow-y-auto border border-slate-200 rounded bg-slate-50 p-2 space-y-1">
+                {products.length === 0 ? (
+                  <p className="text-[11px] text-slate-400">
+                    No active products found. Leave empty for all products.
+                  </p>
+                ) : (
+                  products
+                    .filter((p) =>
+                      p.name
+                        .toLowerCase()
+                        .includes(evProductSearch.trim().toLowerCase()),
+                    )
+                    .map((p) => (
+                      <label
+                        key={p.id}
+                        className="flex items-center gap-2 text-xs text-slate-700 hover:bg-white px-1.5 py-1 rounded cursor-pointer"
+                      >
+                        <input
+                          type="checkbox"
+                          checked={evProductIds.includes(p.id)}
+                          onChange={() => toggleEventProduct(p.id)}
+                          className="rounded border-slate-300 text-indigo-600"
+                        />
+                        <span className="truncate">{p.name}</span>
+                      </label>
+                    ))
+                )}
+              </div>
             </div>
             <button
               type="submit"
@@ -582,14 +729,30 @@ export function CouponsManager({
                   {specialDays.map((sd) => (
                     <tr key={sd.id} className="hover:bg-slate-50/70">
                       <td className="py-2.5 px-4">
-                        <div className="font-semibold text-slate-900">
-                          {sd.name}
-                        </div>
-                        {sd.banner !== null && (
-                          <div className="text-[11px] text-slate-400 truncate max-w-xs">
-                            {sd.banner}
+                        <div className="flex items-center gap-2.5">
+                          {sd.bannerImage && (
+                            <img
+                              src={sd.bannerImage}
+                              alt={sd.name}
+                              className="w-12 h-8 object-cover rounded border border-slate-200 shrink-0"
+                            />
+                          )}
+                          <div className="min-w-0">
+                            <div className="font-semibold text-slate-900">
+                              {sd.name}
+                            </div>
+                            {sd.banner !== null && (
+                              <div className="text-[11px] text-slate-400 truncate max-w-xs">
+                                {sd.banner}
+                              </div>
+                            )}
+                            <span className="inline-block mt-0.5 text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">
+                              {sd.productIds && sd.productIds.length > 0
+                                ? `${sd.productIds.length} products`
+                                : "All products"}
+                            </span>
                           </div>
-                        )}
+                        </div>
                       </td>
                       <td className="py-2.5 px-4 text-slate-500">
                         {sd.startsAt.slice(0, 10)} → {sd.endsAt.slice(0, 10)}

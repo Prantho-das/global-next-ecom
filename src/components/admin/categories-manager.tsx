@@ -1,9 +1,10 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { DragEvent, FormEvent } from "react";
 
+import { SearchableSelect } from "@/components/ui/searchable-select";
 import {
   reorderCategoriesAction,
   upsertCategoryAction,
@@ -29,6 +30,10 @@ export function CategoriesManager({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  useEffect(() => {
+    setItems([...initialCategories]);
+  }, [initialCategories]);
+
   async function handleCreate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setSaving(true);
@@ -45,6 +50,22 @@ export function CategoriesManager({
       setError(res.message);
       return;
     }
+    const effSlug = slug.trim() || slugify(name);
+    const parentNode = items.find((c) => c.id === parentId);
+    setItems((prev) => [
+      ...prev,
+      {
+        id: res.data.id,
+        parentId: parentId === "" ? null : parentId,
+        name,
+        slug: effSlug,
+        status,
+        path: parentNode ? `${parentNode.path}/${effSlug}` : effSlug,
+        depth: parentNode ? parentNode.depth + 1 : 0,
+        position: prev.length,
+        seo: null,
+      },
+    ]);
     setName("");
     setSlug("");
     setSlugTouched(false);
@@ -177,17 +198,15 @@ export function CategoriesManager({
               >
                 Status
               </label>
-              <select
+              <SearchableSelect
                 id="cat-status"
                 value={status}
-                onChange={(e) =>
-                  setStatus(e.target.value as "active" | "inactive")
-                }
-                className="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white"
-              >
-                <option value="active">Active</option>
-                <option value="inactive">Inactive</option>
-              </select>
+                onChange={(val) => setStatus(val as "active" | "inactive")}
+                options={[
+                  { value: "active", label: "Active" },
+                  { value: "inactive", label: "Inactive" },
+                ]}
+              />
             </div>
             <div>
               <label
@@ -196,20 +215,18 @@ export function CategoriesManager({
               >
                 Parent Category
               </label>
-              <select
+              <SearchableSelect
                 id="cat-parent"
                 value={parentId}
-                onChange={(e) => setParentId(e.target.value)}
-                className="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white"
-              >
-                <option value="">None (Root)</option>
-                {items.map((cat) => (
-                  <option key={cat.id} value={cat.id}>
-                    {"— ".repeat(cat.depth)}
-                    {cat.name}
-                  </option>
-                ))}
-              </select>
+                onChange={setParentId}
+                options={[
+                  { value: "", label: "None (Root)" },
+                  ...items.map((cat) => ({
+                    value: cat.id,
+                    label: `${"— ".repeat(cat.depth)}${cat.name}`,
+                  })),
+                ]}
+              />
             </div>
             <button
               type="submit"

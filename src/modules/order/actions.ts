@@ -169,6 +169,210 @@ export const bulkTransitionOrdersAction = createAction({
 });
 
 
+const updateAdminOrderSchema = z.object({
+  orderId: z.string().min(1),
+  customerName: z.string().trim().min(2).max(120),
+  customerPhone: z.string().trim().min(10).max(20),
+  division: z.string().trim().min(1).max(80).default("Dhaka"),
+  district: z.string().trim().min(1).max(80).default("Dhaka"),
+  thana: z.string().trim().min(1).max(80).default("Dhaka"),
+  line: z.string().trim().min(3).max(300),
+  items: z
+    .array(
+      z.object({
+        variantId: z.string().min(1),
+        qty: z.number().int().min(1).max(999),
+      }),
+    )
+    .min(1),
+  shippingFee: z.number().int().min(0).default(0),
+  discountTotal: z.number().int().min(0).default(0),
+  paymentStatus: z.enum(["pending", "paid", "failed", "refunded"]).default("pending"),
+  note: z.string().trim().max(300).nullable().optional(),
+});
+
+export const updateAdminOrderAction = createAction({
+  permission: "order:update",
+  schema: updateAdminOrderSchema,
+  revalidateTags: ["orders", "products"],
+  audit: {
+    action: "update",
+    entity: "order",
+    getEntityId: (_out, input) => input.orderId,
+  },
+  handler: async (input, ctx) => {
+    const db = getDb();
+    const phone = normalizeBdPhone(input.customerPhone);
+
+    return db.transaction(async (tx) => {
+      const orderRows = await tx
+        .select()
+        .from(orders)
+        .where(eq(orders.id, input.orderId))
+        .limit(1);
+      const order = orderRows[0];
+      if (order === undefined) {
+        throw new AppError("NOT_FOUND", "Order not found");
+      }
+
+      const oldItems = await tx
+        .select()
+        .from(orderItems)
+        .where(eq(orderItems.orderId, order.id));
+      const oldQtyByVariant = new Map<string, number>();
+      const oldPriceByVariant = new Map<string, number>();
+      for (const it of oldItems) {
+        oldQtyByVariant.set(
+          it.variantId,
+          (oldQtyByVariant.get(it.variantId) ?? 0) + it.qty,
+        );
+        oldPriceByVariant.set(it.variantId, it.priceSnapshot);
+      }
+
+      const allVariantIds = Array.from(
+        new Set([
+          ...oldItems.map((i) => i.variantId),
+          ...input.items.map((i) => i.variantId),
+        ]),
+      );
+
+      const lockedVars = await tx
+        .select({
+          id: variants.id,
+          sku: variants.sku,
+          price: variants.price,
+          stock: variants.stock,
+          productName: products.name,
+          salePrice: products.salePrice,
+        })
+        .from(variants)
+        .innerJoin(products, eq(variants.productId, products.id))
+        .where(inArray(variants.id, allVariantIds))
+        .for("update");
+
+      const varMap = new Map(lockedVars.map((v) => [v.id, v]));
+      const adjustsStock = !shouldRestockOnTransition(order.status as OrderStatus);
+
+      const stockAfterRestore = new Map<string, number>();
+      for (const v of lockedVars) {
+        const oldQty = adjustsStock ? (oldQtyByVariant.get(v.id) ?? 0) : 0;
+        stockAfterRestore.set(v.id, v.stock + oldQty);
+      }
+
+      let subtotal = 0;
+      const newQtyByVariant = new Map<string, number>();
+      const resolvedItems: Array<{
+        variantId: string;
+        qty: number;
+        priceSnapshot: number;
+        nameSnapshot: string;
+        skuSnapshot: string;
+      }> = [];
+
+      for (const reqItem of input.items) {
+        const v = varMap.get(reqItem.variantId);
+        if (v === undefined) {
+          throw new AppError("NOT_FOUND", "Selected variant not found");
+        }
+        const nextTotalForVar =
+          (newQtyByVariant.get(v.id) ?? 0) + reqItem.qty;
+        newQtyByVariant.set(v.id, nextTotalForVar);
+
+        const available = stockAfterRestore.get(v.id) ?? 0;
+        if (adjustsStock && available < nextTotalForVar) {
+          throw new AppError(
+            "CONFLICT",
+            `Insufficient stock for ${v.productName} (${v.sku})`,
+          );
+        }
+
+        const unitPrice =
+          oldPriceByVariant.get(v.id) ??
+          computeFlatUnitPrice(v.price, v.salePrice);
+        subtotal += unitPrice * reqItem.qty;
+        resolvedItems.push({
+          variantId: v.id,
+          qty: reqItem.qty,
+          priceSnapshot: unitPrice,
+          nameSnapshot: v.productName,
+          skuSnapshot: v.sku,
+        });
+      }
+
+      if (adjustsStock) {
+        for (const v of lockedVars) {
+          const restored = stockAfterRestore.get(v.id) ?? v.stock;
+          const nextStock = restored - (newQtyByVariant.get(v.id) ?? 0);
+          const delta = nextStock - v.stock;
+          if (delta !== 0) {
+            await tx
+              .update(variants)
+              .set({ stock: nextStock, updatedAt: new Date() })
+              .where(eq(variants.id, v.id));
+            await tx.insert(stockMovements).values({
+              id: randomUUID(),
+              variantId: v.id,
+              delta,
+              reason: `Order ${order.number} edited`,
+              refType: "order_edit",
+              refId: order.id,
+            });
+          }
+        }
+      }
+
+      await tx.delete(orderItems).where(eq(orderItems.orderId, order.id));
+      for (const item of resolvedItems) {
+        await tx.insert(orderItems).values({
+          id: randomUUID(),
+          orderId: order.id,
+          variantId: item.variantId,
+          qty: item.qty,
+          priceSnapshot: item.priceSnapshot,
+          nameSnapshot: item.nameSnapshot,
+          skuSnapshot: item.skuSnapshot,
+        });
+      }
+
+      const discountTotal = input.discountTotal ?? 0;
+      const shippingFee = input.shippingFee ?? 0;
+      const paymentStatus = input.paymentStatus ?? "pending";
+      const total = Math.max(0, subtotal - discountTotal + shippingFee);
+      await tx
+        .update(orders)
+        .set({
+          subtotal,
+          discountTotal,
+          shippingFee,
+          total,
+          paymentStatus,
+          shippingAddress: {
+            name: input.customerName,
+            phone,
+            division: input.division ?? "Dhaka",
+            district: input.district ?? "Dhaka",
+            thana: input.thana ?? "Dhaka",
+            line: input.line,
+          },
+          note: input.note ?? null,
+          updatedAt: new Date(),
+        })
+        .where(eq(orders.id, order.id));
+
+      await tx.insert(orderEvents).values({
+        id: randomUUID(),
+        orderId: order.id,
+        fromStatus: order.status,
+        toStatus: order.status,
+        actor: ctx.userId ?? "admin",
+        note: "Order details updated by admin",
+      });
+
+      return { orderId: order.id };
+    });
+  },
+});
+
 const createAdminOrderSchema = z.object({
   customerName: z.string().trim().min(2).max(120),
   customerPhone: z.string().trim().min(10).max(20),

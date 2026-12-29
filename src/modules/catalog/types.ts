@@ -30,6 +30,7 @@ export interface ProductListItem {
   brandName: string | null;
   variantCount: number;
   totalStock: number;
+  soldCount: number;
   createdAt: Date;
 }
 

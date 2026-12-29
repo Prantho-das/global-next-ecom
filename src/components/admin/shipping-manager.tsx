@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { FormEvent } from "react";
 
+import { SearchableSelect } from "@/components/ui/searchable-select";
 import { saveSiteSettingsAction } from "@/modules/settings/actions";
 import type {
   ShippingLocationRule,
@@ -23,7 +24,7 @@ export interface ShippingManagerProps {
 }
 
 const INPUT_CLS =
-  "w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition";
+  "w-full h-[34px] px-3 py-1.5 bg-slate-50 border border-slate-200 rounded text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition";
 const LABEL_CLS = "block text-xs font-semibold text-slate-600 mb-1";
 
 export function ShippingManager({
@@ -304,16 +305,14 @@ export function ShippingManager({
       >
         <div>
           <label className={LABEL_CLS}>Checkout Shipping Mode</label>
-          <select
-            className={INPUT_CLS}
+          <SearchableSelect
             value={mode}
-            onChange={(e) =>
-              setMode(e.target.value as "simple" | "advanced")
-            }
-          >
-            <option value="simple">Simple (Inside / Outside Dhaka)</option>
-            <option value="advanced">Advanced (Country / State / Area)</option>
-          </select>
+            onChange={(val) => setMode(val as "simple" | "advanced")}
+            options={[
+              { value: "simple", label: "Simple (Inside / Outside Dhaka)" },
+              { value: "advanced", label: "Advanced (Country / State / Area)" },
+            ]}
+          />
         </div>
         <div>
           <label className={LABEL_CLS}>Inside Dhaka (৳)</label>
@@ -457,17 +456,12 @@ export function ShippingManager({
             >
               <div>
                 <label className={LABEL_CLS}>Country</label>
-                <select
-                  className={INPUT_CLS}
+                <SearchableSelect
                   value={stateCountry}
-                  onChange={(e) => setStateCountry(e.target.value)}
-                >
-                  {countries.map((c) => (
-                    <option key={c} value={c}>
-                      {c}
-                    </option>
-                  ))}
-                </select>
+                  onChange={setStateCountry}
+                  options={countries.map((c) => ({ value: c, label: c }))}
+                  placeholder="Select country..."
+                />
               </div>
               <div>
                 <label className={LABEL_CLS}>State / Division Name</label>
@@ -573,41 +567,34 @@ export function ShippingManager({
             >
               <div>
                 <label className={LABEL_CLS}>Country</label>
-                <select
-                  className={INPUT_CLS}
+                <SearchableSelect
                   value={areaCountry}
-                  onChange={(e) => {
-                    const nextC = e.target.value;
+                  onChange={(nextC) => {
                     setAreaCountry(nextC);
                     const nextS =
                       states.find((s) => s.country === nextC)?.state ?? "";
                     setAreaState(nextS);
                   }}
-                >
-                  {countries.map((c) => (
-                    <option key={c} value={c}>
-                      {c}
-                    </option>
-                  ))}
-                </select>
+                  options={countries.map((c) => ({ value: c, label: c }))}
+                  placeholder="Select country..."
+                />
               </div>
               <div>
                 <label className={LABEL_CLS}>State / Division</label>
-                <select
-                  className={INPUT_CLS}
+                <SearchableSelect
                   value={areaState}
-                  onChange={(e) => setAreaState(e.target.value)}
-                >
-                  {availableStatesForArea.length === 0 ? (
-                    <option value="">Add state first</option>
-                  ) : (
-                    availableStatesForArea.map((s) => (
-                      <option key={s.id} value={s.state}>
-                        {s.state}
-                      </option>
-                    ))
-                  )}
-                </select>
+                  onChange={setAreaState}
+                  disabled={availableStatesForArea.length === 0}
+                  options={
+                    availableStatesForArea.length === 0
+                      ? [{ value: "", label: "Add state first" }]
+                      : availableStatesForArea.map((s) => ({
+                          value: s.state,
+                          label: s.state,
+                        }))
+                  }
+                  placeholder="Select state..."
+                />
               </div>
               <div>
                 <label className={LABEL_CLS}>Area / District</label>

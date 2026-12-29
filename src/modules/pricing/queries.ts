@@ -63,6 +63,8 @@ export async function getActivePricingContext(now: Date = new Date()): Promise<{
         startsAt: specialDays.startsAt,
         endsAt: specialDays.endsAt,
         banner: specialDays.banner,
+        bannerImage: specialDays.bannerImage,
+        productIds: specialDays.productIds,
         ruleId: specialDays.ruleId,
       })
       .from(specialDays)
@@ -112,6 +114,8 @@ export async function getActivePricingContext(now: Date = new Date()): Promise<{
       startsAt: sd.startsAt,
       endsAt: sd.endsAt,
       banner: sd.banner,
+      bannerImage: sd.bannerImage,
+      productIds: sd.productIds,
       discountType: rule.discountType as DiscountType,
       value: rule.value,
       maxDiscount: rule.maxDiscount,

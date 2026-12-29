@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { FormEvent } from "react";
 
+import { SearchableSelect } from "@/components/ui/searchable-select";
 import {
   testSendNotificationAction,
   upsertNotificationTemplateAction,
@@ -112,36 +113,33 @@ export function NotificationsManager({
                 <label htmlFor="nt-channel" className={LABEL_CLS}>
                   Channel
                 </label>
-                <select
+                <SearchableSelect
                   id="nt-channel"
-                  className={INPUT_CLS}
                   value={channel}
-                  onChange={(e) =>
-                    setChannel(e.target.value as "email" | "sms" | "push")
+                  onChange={(val) =>
+                    setChannel(val as "email" | "sms" | "push")
                   }
-                >
-                  <option value="email">Email</option>
-                  <option value="sms">SMS</option>
-                  <option value="push">Push</option>
-                </select>
+                  options={[
+                    { value: "email", label: "Email" },
+                    { value: "sms", label: "SMS" },
+                    { value: "push", label: "Push" },
+                  ]}
+                />
               </div>
 
               <div>
                 <label htmlFor="nt-key" className={LABEL_CLS}>
                   Event Key
                 </label>
-                <select
+                <SearchableSelect
                   id="nt-key"
-                  className={INPUT_CLS}
                   value={key}
-                  onChange={(e) => setKey(e.target.value)}
-                >
-                  {NOTIFICATION_EVENTS.map((ev) => (
-                    <option key={ev} value={ev}>
-                      {ev}
-                    </option>
-                  ))}
-                </select>
+                  onChange={setKey}
+                  options={NOTIFICATION_EVENTS.map((ev) => ({
+                    value: ev,
+                    label: ev,
+                  }))}
+                />
               </div>
 
               {channel !== "sms" && (

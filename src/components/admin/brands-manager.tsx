@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
 
+import { SearchableSelect } from "@/components/ui/searchable-select";
 import { deleteBrandAction, upsertBrandAction } from "@/modules/catalog/actions";
 import type { BrandItem } from "@/modules/catalog/types";
 
@@ -147,17 +148,15 @@ export function BrandsManager({ initialBrands }: BrandsManagerProps) {
               >
                 Status
               </label>
-              <select
+              <SearchableSelect
                 id="brand-status"
                 value={status}
-                onChange={(e) =>
-                  setStatus(e.target.value as "active" | "inactive")
-                }
-                className="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white"
-              >
-                <option value="active">Active</option>
-                <option value="inactive">Inactive</option>
-              </select>
+                onChange={(val) => setStatus(val as "active" | "inactive")}
+                options={[
+                  { value: "active", label: "Active" },
+                  { value: "inactive", label: "Inactive" },
+                ]}
+              />
             </div>
             <div>
               <label

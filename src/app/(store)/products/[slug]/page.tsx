@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { PdpClient } from "@/components/store/pdp-client";
 import { StoreProductCard } from "@/components/store/store-product-card";
 import { getStoreProductBySlugCached } from "@/modules/sales/queries";
+import { getSiteSettings } from "@/modules/settings/queries";
 
 export async function generateMetadata({
   params,
@@ -29,7 +30,10 @@ export default async function StoreProductDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const data = await getStoreProductBySlugCached(slug);
+  const [data, settings] = await Promise.all([
+    getStoreProductBySlugCached(slug),
+    getSiteSettings(),
+  ]);
   if (data === null) {
     notFound();
   }
@@ -52,6 +56,12 @@ export default async function StoreProductDetailPage({
         images={product.images}
         variants={product.variants}
         salePrice={product.salePrice}
+        directCheckoutEnabled={settings.pdpDirectCheckout}
+        shippingMode={settings.shippingMode}
+        insideDhakaFee={settings.insideDhakaFee}
+        outsideDhakaFee={settings.outsideDhakaFee}
+        defaultCountry={settings.defaultCountry}
+        shippingLocations={settings.shippingLocations}
       />
 
       <section className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs">

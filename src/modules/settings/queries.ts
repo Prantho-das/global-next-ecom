@@ -79,6 +79,49 @@ export interface CampaignBentoConfig {
   deliverySubtitle: string;
 }
 
+export interface StoreMenuItem {
+  id: string;
+  label: string;
+  url: string;
+  openInNewTab?: boolean;
+  badge?: string;
+  children: StoreMenuItem[];
+}
+
+export interface StoreMenu {
+  id: string;
+  name: string;
+  handle: string;
+  items: StoreMenuItem[];
+}
+
+export type HomeSectionType =
+  | "hero_banner"
+  | "yearly_promotions"
+  | "category_grid"
+  | "category_products"
+  | "top_selling"
+  | "featured_products"
+  | "promo_banner"
+  | "trust_showcase"
+  | "video_gallery"
+  | "campaign_bento";
+
+export interface HomeSection {
+  id: string;
+  type: HomeSectionType;
+  label: string;
+  enabled: boolean;
+  title?: string;
+  subtitle?: string;
+  categorySlug?: string;
+  categorySlugs?: string[];
+  limit?: number;
+  image?: string;
+  link?: string;
+  buttonText?: string;
+}
+
 export interface SiteSettingsConfig {
   siteName: string;
   tagline: string;
@@ -140,10 +183,9 @@ export interface SiteSettingsConfig {
   featuredSectionTitle: string;
   featuredSectionSubtitle: string;
   videoGalleryTitle: string;
-  honeyOilSectionTitle: string;
-  honeyOilSectionSubtitle: string;
-  nutsDatesSectionTitle: string;
-  nutsDatesSectionSubtitle: string;
+  pdpDirectCheckout: boolean;
+  menus: StoreMenu[];
+  homeSections: HomeSection[];
 }
 
 export const DEFAULT_SITE_SETTINGS: SiteSettingsConfig = {
@@ -389,12 +431,99 @@ export const DEFAULT_SITE_SETTINGS: SiteSettingsConfig = {
   featuredSectionSubtitle:
     "গ্রাহকদের সবচেয়ে পছন্দের ট্রেন্ডিং অর্গানিক খাদ্যপণ্য",
   videoGalleryTitle: "ভিডিওতে দেখুন আমাদের পণ্যের প্রস্তুত প্রণালী ও গুণমান",
-  honeyOilSectionTitle: "খাঁটি মধু ও গাওয়া ঘি স্পেশাল",
-  honeyOilSectionSubtitle:
-    "প্রাকৃতিক চাকের মধু ও ঐতিহ্যবাহী কাঠের ঘানি ও গাওয়া ঘি",
-  nutsDatesSectionTitle: "প্রিমিয়াম ড্রাই ফ্রুটস ও স্বাস্থ্যকর বাদাম",
-  nutsDatesSectionSubtitle:
-    "প্রতিদিনের শক্তি ও পুষ্টির জন্য সেরা মানের বাদাম ও সিড মিক্স",
+  pdpDirectCheckout: false,
+  menus: [
+    {
+      id: "menu-main",
+      name: "Main Menu (Header)",
+      handle: "main-menu",
+      items: [
+        { id: "m-all", label: "সকল পণ্য", url: "/products", children: [] },
+        { id: "m-track", label: "অর্ডার ট্র্যাকিং", url: "/track", children: [] },
+      ],
+    },
+    {
+      id: "menu-footer",
+      name: "Footer Quick Links",
+      handle: "footer-menu",
+      items: [
+        { id: "f-all", label: "সকল পণ্যসমূহ", url: "/products", children: [] },
+        { id: "f-track", label: "অর্ডার ট্র্যাক করুন", url: "/track", children: [] },
+        { id: "f-cart", label: "শপিং ব্যাগ", url: "/cart", children: [] },
+        { id: "f-cod", label: "ক্যাশ অন ডেলিভারি", url: "/checkout", children: [] },
+      ],
+    },
+  ],
+  homeSections: [
+    { id: "sec-hero", type: "hero_banner", label: "Hero Banner", enabled: true },
+    {
+      id: "sec-yearly",
+      type: "yearly_promotions",
+      label: "Yearly Event Promotions",
+      enabled: true,
+      title: "উৎসব ও বিশেষ অফার",
+      subtitle: "চলমান স্পেশাল ইভেন্ট ও ডিসকাউন্ট কালেকশন",
+    },
+    {
+      id: "sec-cats",
+      type: "category_grid",
+      label: "Category Showcase",
+      enabled: true,
+      title: "ক্যাটাগরি অনুযায়ী কেনাকাটা করুন",
+      subtitle: "আপনার পছন্দের প্রাকৃতিক অর্গানিক খাদ্যপণ্য বেছে নিন",
+      categorySlugs: [],
+    },
+    {
+      id: "sec-top",
+      type: "top_selling",
+      label: "Top Selling Products",
+      enabled: true,
+      title: "জনপ্রিয় শীর্ষ বিক্রিত পণ্য",
+      limit: 8,
+    },
+    {
+      id: "sec-feat",
+      type: "featured_products",
+      label: "Featured Products",
+      enabled: true,
+      title: "সেরা ও বিশেষ অফার",
+      subtitle: "গ্রাহকদের সবচেয়ে পছন্দের ট্রেন্ডিং অর্গানিক খাদ্যপণ্য",
+      limit: 12,
+    },
+    {
+      id: "sec-honey-oil",
+      type: "category_products",
+      label: "Honey & Ghee Special",
+      enabled: true,
+      title: "খাঁটি মধু ও গাওয়া ঘি স্পেশাল",
+      subtitle:
+        "প্রাকৃতিক চাকের মধু ও ঐতিহ্যবাহী কাঠের ঘানি ও গাওয়া ঘি",
+      categorySlug: "honey",
+      categorySlugs: ["oil"],
+      limit: 8,
+    },
+    {
+      id: "sec-nuts-dates",
+      type: "category_products",
+      label: "Dry Fruits & Nuts Special",
+      enabled: true,
+      title: "প্রিমিয়াম ড্রাই ফ্রুটস ও স্বাস্থ্যকর বাদাম",
+      subtitle:
+        "প্রতিদিনের শক্তি ও পুষ্টির জন্য সেরা মানের বাদাম ও সিড মিক্স",
+      categorySlug: "nuts",
+      categorySlugs: ["dates", "special"],
+      limit: 8,
+    },
+    { id: "sec-trust", type: "trust_showcase", label: "Trust Showcase", enabled: true },
+    {
+      id: "sec-video",
+      type: "video_gallery",
+      label: "Video Gallery",
+      enabled: true,
+      title: "ভিডিওতে দেখুন আমাদের পণ্যের প্রস্তুত প্রণালী ও গুণমান",
+    },
+    { id: "sec-bento", type: "campaign_bento", label: "Campaign Bento", enabled: true },
+  ],
 };
 
 export const getSiteSettings = unstable_cache(

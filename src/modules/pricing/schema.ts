@@ -2,6 +2,7 @@ import {
   boolean,
   index,
   int,
+  json,
   mysqlTable,
   text,
   timestamp,
@@ -75,6 +76,8 @@ export const specialDays = mysqlTable(
     startsAt: timestamp("starts_at").notNull(),
     endsAt: timestamp("ends_at").notNull(),
     banner: text("banner"),
+    bannerImage: text("banner_image"),
+    productIds: json("product_ids").$type<string[]>(),
     ruleId: varchar("rule_id", { length: 191 })
       .notNull()
       .references(() => campaignRules.id, { onDelete: "restrict" }),

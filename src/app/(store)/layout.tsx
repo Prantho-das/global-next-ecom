@@ -77,6 +77,11 @@ export default async function StoreLayout({
       .map((child) => ({ label: child.name, slug: child.slug })),
   }));
 
+  const mainMenu =
+    settings.menus.find((m) => m.handle === "main-menu")?.items ?? [];
+  const footerMenu =
+    settings.menus.find((m) => m.handle === "footer-menu")?.items ?? [];
+
   return (
     <div className="min-h-screen flex flex-col bg-[#ffffff] text-[#1e293b] font-sans antialiased selection:bg-[#E8B65D] selection:text-[#0F2920] w-full">
       <StoreHeader
@@ -88,6 +93,7 @@ export default async function StoreLayout({
         searchPlaceholder={settings.searchPlaceholder}
         cartCount={cartCount}
         categories={headerCategories}
+        mainMenu={mainMenu}
       />
 
       <div className="w-full flex items-start flex-1 min-h-0">
@@ -110,6 +116,7 @@ export default async function StoreLayout({
         storeAddress={settings.storeAddress}
         logoUrl={settings.logoUrl}
         categories={headerCategories.slice(0, 4)}
+        footerMenu={footerMenu}
       />
 
       <MobileBottomNav cartCount={cartCount} />

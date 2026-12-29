@@ -451,6 +451,7 @@ const SETTING_GROUPS: Record<string, string[]> = {
     "shippingCountries",
     "shippingStates",
     "shippingLocations",
+    "pdpDirectCheckout",
   ],
   notifications: [
     "smtpHost",
@@ -475,10 +476,8 @@ const SETTING_GROUPS: Record<string, string[]> = {
     "featuredSectionTitle",
     "featuredSectionSubtitle",
     "videoGalleryTitle",
-    "honeyOilSectionTitle",
-    "honeyOilSectionSubtitle",
-    "nutsDatesSectionTitle",
-    "nutsDatesSectionSubtitle",
+    "menus",
+    "homeSections",
   ],
 };
 

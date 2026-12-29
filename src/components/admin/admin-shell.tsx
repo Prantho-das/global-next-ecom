@@ -39,6 +39,8 @@ const NAV_GROUPS: readonly NavGroup[] = [
       { href: "/admin/products", label: "Products", icon: "ti-package", permission: "product:view" },
       { href: "/admin/categories", label: "Categories", icon: "ti-category", permission: "category:view" },
       { href: "/admin/brands", label: "Brands", icon: "ti-tag", permission: "brand:view" },
+      { href: "/admin/suppliers", label: "Suppliers", icon: "ti-building-store", permission: "stock:view" },
+      { href: "/admin/purchases", label: "Purchase Receive", icon: "ti-truck-loading", permission: "stock:view" },
       { href: "/admin/stock", label: "Stock", icon: "ti-box", permission: "stock:view" },
     ],
   },
@@ -240,6 +242,25 @@ export function AdminShell({
             <i className="ti ti-chart-dots text-[18px]" />
             <span>Dashboard</span>
           </Link>
+
+          <Can
+            permission="setting:view"
+            grantedPermissions={grantedPermissions}
+            isSuperAdmin={isSuperAdmin}
+          >
+            <Link
+              href="/admin/cms"
+              onClick={() => setSidebarOpen(false)}
+              className={`h-9 px-4 rounded flex items-center gap-3 transition-colors ${
+                isRouteMatch(pathname, "/admin/cms")
+                  ? "bg-indigo-600 text-white font-medium shadow-md shadow-indigo-600/25"
+                  : "text-slate-400 hover:text-white hover:bg-slate-800/60"
+              }`}
+            >
+              <i className="ti ti-layout-dashboard text-[18px]" />
+              <span>CMS</span>
+            </Link>
+          </Can>
 
           <div className="px-3 pt-4 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">
             Management

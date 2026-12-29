@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { DeleteProductButton } from "@/components/admin/delete-product-button";
+import { SearchableSelect } from "@/components/ui/searchable-select";
 import { getSession } from "@/lib/auth";
 import { checkPermission } from "@/lib/guard";
 import { formatBdt } from "@/lib/money";
@@ -125,16 +127,18 @@ export default async function AdminProductsPage({
               />
             </div>
 
-            <select
+            <SearchableSelect
               name="status"
               defaultValue={params.status ?? ""}
-              className="px-3.5 py-2 bg-slate-50 border border-slate-200 rounded text-sm text-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-            >
-              <option value="">All Statuses</option>
-              <option value="active">Active</option>
-              <option value="draft">Draft</option>
-              <option value="archived">Archived</option>
-            </select>
+              className="w-44"
+              triggerClassName="h-[38px] px-3.5 text-slate-600"
+              options={[
+                { value: "", label: "All Statuses" },
+                { value: "active", label: "Active" },
+                { value: "draft", label: "Draft" },
+                { value: "archived", label: "Archived" },
+              ]}
+            />
 
             <button
               type="submit"
@@ -194,7 +198,7 @@ export default async function AdminProductsPage({
                     </td>
                     <td className="py-2.5 px-4">{item.variantCount}</td>
                     <td className="py-2.5 px-4 font-medium">{item.totalStock}</td>
-                    <td className="py-2.5 px-4 text-right">
+                    <td className="py-2.5 px-4 text-right space-x-2 whitespace-nowrap">
                       <Link
                         href={`/admin/products/${item.id}`}
                         className="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded text-xs font-semibold inline-flex items-center gap-1 transition"
@@ -202,6 +206,11 @@ export default async function AdminProductsPage({
                         <i className="ti ti-edit" />
                         <span>Edit</span>
                       </Link>
+                      <DeleteProductButton
+                        productId={item.id}
+                        productName={item.name}
+                        hasSales={item.soldCount > 0}
+                      />
                     </td>
                   </tr>
                 ))}

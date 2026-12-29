@@ -43,15 +43,26 @@ const steadfastAdapter: CourierAdapter = {
         cod_amount: toTaka(input.codAmountPoisha),
       }),
     });
-    if (!res.ok) {
-      throw new AppError("INTERNAL", "Steadfast booking failed");
-    }
-    const json = (await res.json()) as {
+    const text = await res.text();
+    let json: {
+      status?: number;
+      message?: string;
       consignment?: { consignment_id?: number; tracking_code?: string };
-    };
+    } = {};
+    try {
+      json = JSON.parse(text) as typeof json;
+    } catch {
+      throw new AppError("INTERNAL", `Steadfast booking failed (${res.status})`);
+    }
+    if (!res.ok || !json.consignment?.tracking_code) {
+      throw new AppError(
+        "INTERNAL",
+        json.message ?? `Steadfast booking failed (${res.status})`,
+      );
+    }
     return {
-      consignmentId: String(json.consignment?.consignment_id ?? ""),
-      trackingCode: json.consignment?.tracking_code ?? "",
+      consignmentId: String(json.consignment.consignment_id ?? ""),
+      trackingCode: json.consignment.tracking_code,
       feePoisha: 6000,
       raw: json as Record<string, unknown>,
     };

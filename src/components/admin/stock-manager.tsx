@@ -1,15 +1,20 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { FormEvent } from "react";
 
+import { SearchableSelect } from "@/components/ui/searchable-select";
 import { formatBdt } from "@/lib/money";
 import {
   adjustStockAction,
   createPurchaseOrderAction,
 } from "@/modules/catalog/actions";
-import type { InventoryVariantRow } from "@/modules/catalog/queries";
+import type {
+  InventoryVariantRow,
+  SupplierItem,
+} from "@/modules/catalog/queries";
 import type { StockMovementRow } from "@/modules/catalog/types";
 
 export interface PurchaseOrderSummary {
@@ -26,6 +31,8 @@ export interface StockManagerProps {
   initialInventory: readonly InventoryVariantRow[];
   initialMovements: readonly StockMovementRow[];
   initialPurchases: readonly PurchaseOrderSummary[];
+  initialSuppliers: readonly SupplierItem[];
+  initialTab?: "purchase" | "inventory" | "logs";
 }
 
 interface PoLineDraft {
@@ -45,14 +52,18 @@ export function StockManager({
   initialInventory,
   initialMovements,
   initialPurchases,
+  initialSuppliers,
+  initialTab = "purchase",
 }: StockManagerProps) {
   const router = useRouter();
-  const [tab, setTab] = useState<"purchase" | "inventory" | "logs">("purchase");
+  const [tab, setTab] = useState<"purchase" | "inventory" | "logs">(initialTab);
   const [search, setSearch] = useState("");
   const [stockFilter, setStockFilter] = useState<"all" | "in" | "low" | "out">(
     "all",
   );
 
+  const activeSuppliers = initialSuppliers.filter((s) => s.status === "active");
+  const [selectedSupplierId, setSelectedSupplierId] = useState("");
   const [supplierName, setSupplierName] = useState("");
   const [supplierPhone, setSupplierPhone] = useState("");
   const [poNote, setPoNote] = useState("");
@@ -122,6 +133,10 @@ export function StockManager({
 
   async function handleSubmitPo(e: FormEvent) {
     e.preventDefault();
+    if (supplierName.trim() === "") {
+      setError("Select a supplier first.");
+      return;
+    }
     if (poLines.length === 0) {
       setError("Add at least one item to the purchase order.");
       return;
@@ -145,6 +160,7 @@ export function StockManager({
       return;
     }
     const savedTotal = poTotalCost;
+    setSelectedSupplierId("");
     setSupplierName("");
     setSupplierPhone("");
     setPoNote("");
@@ -298,24 +314,45 @@ export function StockManager({
             <form onSubmit={handleSubmitPo} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className={LABEL_CLS}>Supplier Name</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. Dhaka Textile Ltd."
-                    className={INPUT_CLS}
-                    value={supplierName}
-                    onChange={(e) => setSupplierName(e.target.value)}
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="text-xs font-semibold text-slate-600">
+                      Supplier *
+                    </label>
+                    <Link
+                      href="/admin/suppliers"
+                      className="text-[11px] font-semibold text-indigo-600 hover:underline"
+                    >
+                      + Create Supplier
+                    </Link>
+                  </div>
+                  <SearchableSelect
+                    value={selectedSupplierId}
+                    onChange={(val) => {
+                      setSelectedSupplierId(val);
+                      const found = activeSuppliers.find((s) => s.id === val);
+                      setSupplierName(found?.name ?? "");
+                      setSupplierPhone(found?.phone ?? "");
+                    }}
+                    disabled={activeSuppliers.length === 0}
+                    placeholder={
+                      activeSuppliers.length === 0
+                        ? "No suppliers — create one first"
+                        : "Select supplier..."
+                    }
+                    options={activeSuppliers.map((s) => ({
+                      value: s.id,
+                      label: s.phone ? `${s.name} (${s.phone})` : s.name,
+                    }))}
                   />
                 </div>
                 <div>
-                  <label className={LABEL_CLS}>Supplier Phone (Optional)</label>
+                  <label className={LABEL_CLS}>Supplier Phone</label>
                   <input
                     type="text"
-                    placeholder="017..."
-                    className={INPUT_CLS}
+                    readOnly
+                    placeholder="Auto-filled from supplier"
+                    className={`${INPUT_CLS} bg-slate-100 text-slate-600`}
                     value={supplierPhone}
-                    onChange={(e) => setSupplierPhone(e.target.value)}
                   />
                 </div>
                 <div>
@@ -337,21 +374,18 @@ export function StockManager({
                 <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end">
                   <div className="sm:col-span-6">
                     <label className={LABEL_CLS}>Product &amp; SKU</label>
-                    <select
+                    <SearchableSelect
                       value={pickVariantId}
-                      onChange={(e) => setPickVariantId(e.target.value)}
-                      className={INPUT_CLS}
-                    >
-                      {initialInventory.map((v) => {
+                      onChange={setPickVariantId}
+                      options={initialInventory.map((v) => {
                         const opt = Object.values(v.optionValues).join(" / ");
-                        return (
-                          <option key={v.variantId} value={v.variantId}>
-                            {v.productName} {opt ? `(${opt})` : ""} — {v.sku}{" "}
-                            [Stock: {v.stock}]
-                          </option>
-                        );
+                        return {
+                          value: v.variantId,
+                          label: `${v.productName} ${opt ? `(${opt})` : ""} — ${v.sku} [Stock: ${v.stock}]`,
+                        };
                       })}
-                    </select>
+                      placeholder="Select product & SKU..."
+                    />
                   </div>
                   <div className="sm:col-span-2">
                     <label className={LABEL_CLS}>Qty</label>
@@ -509,20 +543,19 @@ export function StockManager({
                 onChange={(e) => setSearch(e.target.value)}
                 className="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded text-sm w-60"
               />
-              <select
+              <SearchableSelect
                 value={stockFilter}
-                onChange={(e) =>
-                  setStockFilter(
-                    e.target.value as "all" | "in" | "low" | "out",
-                  )
+                onChange={(val) =>
+                  setStockFilter(val as "all" | "in" | "low" | "out")
                 }
-                className="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded text-sm"
-              >
-                <option value="all">All Stock</option>
-                <option value="low">Low Stock (≤{LOW_STOCK_LIMIT})</option>
-                <option value="out">Out of Stock</option>
-                <option value="in">Healthy (&gt;{LOW_STOCK_LIMIT})</option>
-              </select>
+                className="w-48"
+                options={[
+                  { value: "all", label: "All Stock" },
+                  { value: "low", label: `Low Stock (≤${LOW_STOCK_LIMIT})` },
+                  { value: "out", label: "Out of Stock" },
+                  { value: "in", label: `Healthy (>${LOW_STOCK_LIMIT})` },
+                ]}
+              />
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left">

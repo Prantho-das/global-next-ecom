@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { FormEvent } from "react";
 
+import { SearchableSelect } from "@/components/ui/searchable-select";
 import {
   assignUserRoleAction,
   createRoleAction,
@@ -238,17 +239,14 @@ export function RolesManager({
               </div>
               <div>
                 <label className={LABEL_CLS}>Initial Role</label>
-                <select
-                  className={INPUT_CLS}
+                <SearchableSelect
                   value={roleId}
-                  onChange={(e) => setRoleId(e.target.value)}
-                >
-                  {roles.map((r) => (
-                    <option key={r.id} value={r.id}>
-                      {r.name} ({r.slug})
-                    </option>
-                  ))}
-                </select>
+                  onChange={setRoleId}
+                  options={roles.map((r) => ({
+                    value: r.id,
+                    label: `${r.name} (${r.slug})`,
+                  }))}
+                />
               </div>
               <button
                 type="submit"
@@ -267,31 +265,25 @@ export function RolesManager({
             <form onSubmit={handleAssignRole} className="space-y-3">
               <div>
                 <label className={LABEL_CLS}>User</label>
-                <select
-                  className={INPUT_CLS}
+                <SearchableSelect
                   value={selectedUserId}
-                  onChange={(e) => setSelectedUserId(e.target.value)}
-                >
-                  {staffUsers.map((u) => (
-                    <option key={u.id} value={u.id}>
-                      {u.name} ({u.email})
-                    </option>
-                  ))}
-                </select>
+                  onChange={setSelectedUserId}
+                  options={staffUsers.map((u) => ({
+                    value: u.id,
+                    label: `${u.name} (${u.email})`,
+                  }))}
+                />
               </div>
               <div>
                 <label className={LABEL_CLS}>Role</label>
-                <select
-                  className={INPUT_CLS}
+                <SearchableSelect
                   value={assignRoleId}
-                  onChange={(e) => setAssignRoleId(e.target.value)}
-                >
-                  {roles.map((r) => (
-                    <option key={r.id} value={r.id}>
-                      {r.name}
-                    </option>
-                  ))}
-                </select>
+                  onChange={setAssignRoleId}
+                  options={roles.map((r) => ({
+                    value: r.id,
+                    label: r.name,
+                  }))}
+                />
               </div>
               <button
                 type="submit"
@@ -484,18 +476,16 @@ export function RolesManager({
                 </p>
               </div>
               <div className="flex items-center gap-2">
-                <select
-                  aria-label="Select role for permissions"
-                  className="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded text-xs font-semibold"
+                <SearchableSelect
                   value={permRoleId}
-                  onChange={(e) => handleSelectPermRole(e.target.value)}
-                >
-                  {roles.map((r) => (
-                    <option key={r.id} value={r.id}>
-                      {r.name}
-                    </option>
-                  ))}
-                </select>
+                  onChange={handleSelectPermRole}
+                  className="w-44"
+                  triggerClassName="text-xs font-semibold"
+                  options={roles.map((r) => ({
+                    value: r.id,
+                    label: r.name,
+                  }))}
+                />
                 <button
                   type="button"
                   disabled={saving}

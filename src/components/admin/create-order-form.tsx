@@ -1,9 +1,11 @@
 "use client";
 
+import { Search } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
-import type { FormEvent } from "react";
+import { useMemo, useRef, useState } from "react";
+import type { FormEvent, KeyboardEvent } from "react";
 
+import { SearchableSelect } from "@/components/ui/searchable-select";
 import { formatBdt } from "@/lib/money";
 import type { InventoryVariantRow } from "@/modules/catalog/queries";
 import { createAdminOrderAction } from "@/modules/order/actions";
@@ -34,9 +36,10 @@ export function CreateOrderForm({ variants }: CreateOrderFormProps) {
   const [thana, setThana] = useState("Dhanmondi");
   const [line, setLine] = useState("");
 
-  const [selectedVariantId, setSelectedVariantId] = useState(
-    variants.find((v) => v.stock > 0)?.variantId ?? variants[0]?.variantId ?? "",
-  );
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [highlightIdx, setHighlightIdx] = useState(0);
+  const searchBoxRef = useRef<HTMLDivElement>(null);
   const [addQty, setAddQty] = useState("1");
   const [lines, setLines] = useState<OrderLineDraft[]>([]);
 
@@ -55,9 +58,22 @@ export function CreateOrderForm({ variants }: CreateOrderFormProps) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  function addLineItem() {
-    const v = variants.find((item) => item.variantId === selectedVariantId);
-    if (v === undefined) return;
+  const filteredVariants = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return variants.slice(0, 20);
+    return variants
+      .filter((v) => {
+        const opt = Object.values(v.optionValues).join(" ").toLowerCase();
+        return (
+          v.productName.toLowerCase().includes(q) ||
+          v.sku.toLowerCase().includes(q) ||
+          opt.includes(q)
+        );
+      })
+      .slice(0, 25);
+  }, [variants, searchQuery]);
+
+  function addLineItem(v: InventoryVariantRow) {
     const qty = Math.max(1, Number.parseInt(addQty || "1", 10) || 1);
     setLines((prev) => {
       const existing = prev.find((l) => l.variantId === v.variantId);
@@ -79,6 +95,36 @@ export function CreateOrderForm({ variants }: CreateOrderFormProps) {
         },
       ];
     });
+    setSearchQuery("");
+    setSearchOpen(false);
+    setHighlightIdx(0);
+  }
+
+  function handleSearchKeyDown(e: KeyboardEvent<HTMLInputElement>) {
+    if (!searchOpen && (e.key === "ArrowDown" || e.key === "Enter")) {
+      setSearchOpen(true);
+      return;
+    }
+    if (e.key === "Escape") {
+      setSearchOpen(false);
+      return;
+    }
+    if (filteredVariants.length === 0) return;
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setHighlightIdx((prev) => (prev + 1) % filteredVariants.length);
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setHighlightIdx(
+        (prev) => (prev - 1 + filteredVariants.length) % filteredVariants.length,
+      );
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      const target = filteredVariants[highlightIdx];
+      if (target) {
+        addLineItem(target);
+      }
+    }
   }
 
   const subtotal = lines.reduce((sum, l) => sum + l.price * l.qty, 0);
@@ -139,40 +185,88 @@ export function CreateOrderForm({ variants }: CreateOrderFormProps) {
             <h3 className="text-sm font-bold text-slate-900 m-0">
               1. Add Products
             </h3>
-            <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_5rem_auto] gap-2 items-center">
-              <select
-                value={selectedVariantId}
-                onChange={(e) => setSelectedVariantId(e.target.value)}
-                className={`${INPUT_CLS} min-w-0`}
-              >
-                {variants.length === 0 ? (
-                  <option value="">No products available</option>
-                ) : (
-                  variants.map((v) => {
-                    const opt = Object.values(v.optionValues).join(" / ");
-                    return (
-                      <option key={v.variantId} value={v.variantId}>
-                        {v.productName} {opt ? `(${opt})` : ""} — {v.sku} —{" "}
-                        {formatBdt(v.price)} [Stock: {v.stock}]
-                      </option>
-                    );
-                  })
+            <div
+              ref={searchBoxRef}
+              className="relative grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_5rem] gap-2 items-center"
+              onBlur={(e) => {
+                if (!searchBoxRef.current?.contains(e.relatedTarget as Node | null)) {
+                  setSearchOpen(false);
+                }
+              }}
+            >
+              <div className="relative min-w-0">
+                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onFocus={() => setSearchOpen(true)}
+                  onChange={(e) => {
+                    setSearchQuery(e.target.value);
+                    setSearchOpen(true);
+                    setHighlightIdx(0);
+                  }}
+                  onKeyDown={handleSearchKeyDown}
+                  disabled={variants.length === 0}
+                  placeholder={
+                    variants.length === 0
+                      ? "No products available"
+                      : "Search product by name or SKU, then click to add..."
+                  }
+                  className="w-full h-[36px] pl-9 pr-3 bg-slate-50 border border-slate-200 rounded text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition disabled:opacity-60"
+                />
+
+                {searchOpen && variants.length > 0 && (
+                  <div className="absolute left-0 right-0 top-full mt-1 z-30 bg-white border border-slate-200 rounded-md shadow-lg max-h-64 overflow-y-auto divide-y divide-slate-100">
+                    {filteredVariants.length === 0 ? (
+                      <div className="p-3 text-xs text-slate-400 text-center">
+                        No matching products found.
+                      </div>
+                    ) : (
+                      filteredVariants.map((v, idx) => {
+                        const opt = Object.values(v.optionValues).join(" / ");
+                        const active = idx === highlightIdx;
+                        return (
+                          <button
+                            key={v.variantId}
+                            type="button"
+                            onMouseEnter={() => setHighlightIdx(idx)}
+                            onClick={() => addLineItem(v)}
+                            className={`w-full text-left px-3 py-2 flex items-center justify-between gap-2 text-xs transition ${
+                              active ? "bg-indigo-50" : "hover:bg-slate-50"
+                            }`}
+                          >
+                            <div className="min-w-0">
+                              <div className="font-semibold text-slate-900 truncate">
+                                {v.productName}
+                                {opt ? ` (${opt})` : ""}
+                              </div>
+                              <div className="text-[11px] text-slate-500">
+                                SKU: {v.sku} • Stock: {v.stock}
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-2 shrink-0">
+                              <span className="font-semibold text-slate-900">
+                                {formatBdt(v.price)}
+                              </span>
+                              <span className="px-2 py-0.5 bg-indigo-600 text-white rounded text-[11px] font-semibold">
+                                + Add
+                              </span>
+                            </div>
+                          </button>
+                        );
+                      })
+                    )}
+                  </div>
                 )}
-              </select>
+              </div>
               <input
                 type="number"
                 min={1}
                 value={addQty}
                 onChange={(e) => setAddQty(e.target.value)}
-                className="w-full sm:w-20 px-3 py-1.5 bg-slate-50 border border-slate-200 rounded text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition text-center"
+                title="Quantity to add"
+                className="w-full sm:w-20 h-[36px] px-3 py-1.5 bg-slate-50 border border-slate-200 rounded text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition text-center"
               />
-              <button
-                type="button"
-                onClick={addLineItem}
-                className="px-4 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded whitespace-nowrap h-[34px]"
-              >
-                + Add Item
-              </button>
             </div>
 
             {lines.length === 0 ? (
@@ -351,12 +445,11 @@ export function CreateOrderForm({ variants }: CreateOrderFormProps) {
               </div>
               <div>
                 <label className={LABEL_CLS}>Payment Method</label>
-                <select
-                  className={INPUT_CLS}
+                <SearchableSelect
                   value={paymentMethod}
-                  onChange={(e) =>
+                  onChange={(val) =>
                     setPaymentMethod(
-                      e.target.value as
+                      val as
                         | "cod"
                         | "cash"
                         | "bkash"
@@ -364,44 +457,43 @@ export function CreateOrderForm({ variants }: CreateOrderFormProps) {
                         | "sslcommerz",
                     )
                   }
-                >
-                  <option value="cod">Cash on Delivery</option>
-                  <option value="cash">Cash (POS)</option>
-                  <option value="bkash">bKash</option>
-                  <option value="nagad">Nagad</option>
-                  <option value="sslcommerz">SSLCommerz</option>
-                </select>
+                  options={[
+                    { value: "cod", label: "Cash on Delivery" },
+                    { value: "cash", label: "Cash (POS)" },
+                    { value: "bkash", label: "bKash" },
+                    { value: "nagad", label: "Nagad" },
+                    { value: "sslcommerz", label: "SSLCommerz" },
+                  ]}
+                />
               </div>
               <div>
                 <label className={LABEL_CLS}>Payment Status</label>
-                <select
-                  className={INPUT_CLS}
+                <SearchableSelect
                   value={paymentStatus}
-                  onChange={(e) =>
-                    setPaymentStatus(e.target.value as "pending" | "paid")
+                  onChange={(val) =>
+                    setPaymentStatus(val as "pending" | "paid")
                   }
-                >
-                  <option value="pending">Pending</option>
-                  <option value="paid">Paid</option>
-                </select>
+                  options={[
+                    { value: "pending", label: "Pending" },
+                    { value: "paid", label: "Paid" },
+                  ]}
+                />
               </div>
             </div>
 
             <div>
               <label className={LABEL_CLS}>Initial Order Status</label>
-              <select
-                className={INPUT_CLS}
+              <SearchableSelect
                 value={status}
-                onChange={(e) =>
-                  setStatus(
-                    e.target.value as "pending" | "confirmed" | "processing",
-                  )
+                onChange={(val) =>
+                  setStatus(val as "pending" | "confirmed" | "processing")
                 }
-              >
-                <option value="confirmed">Confirmed</option>
-                <option value="pending">Pending</option>
-                <option value="processing">Processing</option>
-              </select>
+                options={[
+                  { value: "confirmed", label: "Confirmed" },
+                  { value: "pending", label: "Pending" },
+                  { value: "processing", label: "Processing" },
+                ]}
+              />
             </div>
 
             <div>
