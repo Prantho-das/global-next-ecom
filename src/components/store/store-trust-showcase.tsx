@@ -21,7 +21,7 @@ export function StoreTrustShowcase({
   return (
     <section
       aria-labelledby="trust-showcase-title"
-      className="w-full bg-gradient-to-b from-[#EBF7EF] via-[#F4FAF6] to-[#E2F5E9] rounded-2xl border border-[#5F9118]/20 p-4 sm:p-8 lg:p-10 shadow-xs relative overflow-hidden my-6 sm:my-8 font-sans"
+      className="w-full bg-gradient-to-b from-[#EBF7EF] via-[#F4FAF6] to-[#E2F5E9] rounded-lg border border-[#5F9118]/20 p-4 sm:p-8 lg:p-10 shadow-xs relative overflow-hidden my-6 sm:my-8 font-sans"
     >
       <div
         className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-72 sm:w-[500px] h-72 sm:h-[500px] bg-white/50 rounded-full blur-3xl pointer-events-none"
@@ -56,7 +56,7 @@ export function StoreTrustShowcase({
                   <Icon className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
                 </div>
                 <div className="space-y-0.5 sm:space-y-1 min-w-0">
-                  <h3 className="text-xs sm:text-base font-bold text-[#0F2920] leading-snug group-hover:text-[#5F9118] transition-colors">
+                  <h3 className="text-sm sm:text-lg font-semibold text-[#0F2920] leading-snug group-hover:text-[#5F9118] transition-colors">
                     {item.title}
                   </h3>
                   <p className="text-[11px] sm:text-xs text-[#637381] leading-relaxed">
@@ -76,7 +76,7 @@ export function StoreTrustShowcase({
               alt={config.title}
               width={340}
               height={340}
-              className="relative z-10 w-full h-auto object-contain rounded-2xl drop-shadow-xl group-hover:scale-105 transition-transform duration-500"
+              className="relative z-10 w-full h-auto object-contain rounded-lg drop-shadow-xl group-hover:scale-105 transition-transform duration-500"
             />
           </div>
         </div>
@@ -90,7 +90,7 @@ export function StoreTrustShowcase({
                   <Icon className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
                 </div>
                 <div className="space-y-0.5 sm:space-y-1 min-w-0">
-                  <h3 className="text-xs sm:text-base font-bold text-[#0F2920] leading-snug group-hover:text-[#5F9118] transition-colors">
+                  <h3 className="text-sm sm:text-lg font-semibold text-[#0F2920] leading-snug group-hover:text-[#5F9118] transition-colors">
                     {item.title}
                   </h3>
                   <p className="text-[11px] sm:text-xs text-[#637381] leading-relaxed">

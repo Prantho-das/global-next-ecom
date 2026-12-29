@@ -78,7 +78,7 @@ export function StoreProductCard({ product }: { product: StoreProductCardData })
     <div className="product-card group bg-white rounded-default border border-brand-border/20 p-4 shadow-card-sm hover:shadow-card-md hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between font-sans">
       <Link href={`/products/${product.slug}`} className="block cursor-pointer">
         <div className="relative bg-gray-50 rounded-default h-48 flex items-center justify-center overflow-hidden mb-3.5">
-          <span className="absolute top-2.5 left-2.5 bg-brand-green text-white text-[11px] font-bold px-2.5 py-0.5 rounded-pill z-10 shadow-card-sm">
+          <span className="absolute top-2.5 left-2.5 bg-[#e08035] text-white text-[11px] font-semibold px-2.5 py-0.5 rounded-pill z-10 shadow-card-sm">
             {product.badge || (hasDiscount ? "স্পেশাল ছাড়" : "১০০% খাঁটি")}
           </span>
           <Image
@@ -98,7 +98,7 @@ export function StoreProductCard({ product }: { product: StoreProductCardData })
           </span>
         </div>
 
-        <h3 className="text-sm sm:text-base font-bold text-brand-text group-hover:text-brand-green transition-colors leading-snug line-clamp-1">
+        <h3 className="text-sm sm:text-base font-semibold text-brand-text group-hover:text-brand-green transition-colors leading-snug line-clamp-1">
           {product.name}
         </h3>
         <p className="text-[11px] sm:text-xs text-brand-muted mt-1 leading-relaxed line-clamp-2">
@@ -109,11 +109,11 @@ export function StoreProductCard({ product }: { product: StoreProductCardData })
       <div className="mt-3 sm:mt-4 pt-3 border-t border-brand-border/15">
         <div className="flex items-baseline justify-between mb-2.5 sm:mb-3">
           <div className="flex items-baseline gap-1.5">
-            <span className="text-base sm:text-lg font-bold text-brand-green">
+            <span className="text-base sm:text-lg font-semibold text-brand-green">
               {formatBdt(displayPrice)}
             </span>
             {hasDiscount && (
-              <span className="text-xs text-slate-400 line-through">
+              <span className="text-sm xs:text-base text-slate-400 line-through">
                 {formatBdt(product.basePrice)}
               </span>
             )}
@@ -133,7 +133,7 @@ export function StoreProductCard({ product }: { product: StoreProductCardData })
           type="button"
           onClick={handleQuickAdd}
           disabled={adding || isOutOfStock}
-          className="w-full bg-[#5F9118] hover:bg-[#487D12] active:scale-[0.99] disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-[11px] sm:text-xs md:text-sm font-bold py-2 sm:py-2.5 px-2.5 sm:px-3 rounded-lg transition-all shadow-xs hover:shadow-sm flex items-center justify-center gap-1.5 cursor-pointer"
+          className="w-full bg-[#5F9118] hover:bg-[#487D12] active:scale-[0.99] disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-[11px] sm:text-xs md:text-sm font-semibold py-2 sm:py-2.5 px-2.5 sm:px-3 rounded-md transition-all shadow-xs hover:shadow-sm flex items-center justify-center gap-1.5 cursor-pointer"
         >
           <ShoppingCart className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
           <span>

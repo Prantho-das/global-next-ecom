@@ -38,7 +38,7 @@ export function StoreVideoGallery({
           <div
             key={video.id}
             onClick={() => setActiveVideo(video)}
-            className="group relative rounded-2xl overflow-hidden shadow-xs hover:shadow-md border border-slate-200/80 cursor-pointer bg-slate-900 aspect-video transition-all duration-300"
+            className="group relative rounded-xl overflow-hidden shadow-xs hover:shadow-md border border-slate-200/80 cursor-pointer bg-slate-900 aspect-video transition-all duration-300"
           >
             <Image
               src={video.thumbnail}
@@ -65,7 +65,7 @@ export function StoreVideoGallery({
       <div className="flex justify-center mt-6">
         <Link
           href="/products"
-          className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-full border border-[#5F9118] text-[#5F9118] hover:bg-[#5F9118] hover:text-white font-bold text-xs tracking-wide transition-all shadow-xs"
+          className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-full border border-[#5F9118] text-[#5F9118] hover:bg-[#5F9118] hover:text-white font-semibold text-sm tracking-wide transition-all shadow-xs"
         >
           <span>সব পণ্য ও ভিডিও দেখুন</span>
           <ChevronRight className="w-4 h-4" />

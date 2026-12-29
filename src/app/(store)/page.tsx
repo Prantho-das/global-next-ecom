@@ -80,7 +80,7 @@ export default async function StoreHomePage() {
   );
 
   return (
-    <div className="flex flex-col gap-20 sm:gap-28 lg:gap-32 w-full font-sans [&>section]:my-0">
+    <div className="flex flex-col gap-10 sm:gap-12 lg:gap-20 w-full font-sans [&>section]:my-0">
       {!hasCmsYearlySection && activeEventBanner && activeEventBanner.bannerImage && (
         <Link
           href="/products"

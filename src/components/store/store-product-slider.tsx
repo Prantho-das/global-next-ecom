@@ -53,7 +53,7 @@ export function StoreProductSlider({
         <div className="flex items-center gap-2 sm:gap-3">
           <Link
             href={viewAllHref}
-            className="inline-flex items-center gap-1 text-xs font-bold text-white bg-[#5F9118] hover:bg-[#487D12] px-3 py-1.5 rounded-full shadow-xs transition-colors shrink-0"
+            className="inline-flex items-center gap-1 text-sm font-medium text-white bg-[#5F9118] hover:bg-[#487D12] px-3 py-1.5 rounded-full shadow-xs transition-colors shrink-0"
           >
             <span>সবগুলো</span>
             <ArrowRight className="w-3.5 h-3.5" />

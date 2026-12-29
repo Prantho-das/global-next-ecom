@@ -98,7 +98,7 @@ export function StoreCategorySection({
               />
             </div>
 
-            <h3 className="text-xs sm:text-sm font-bold text-slate-800 group-hover:text-[#5F9118] transition-colors leading-tight line-clamp-1">
+            <h3 className="text-xs sm:text-sm font-medium text-slate-800 group-hover:text-[#5F9118] transition-colors leading-tight line-clamp-1">
               {cat.name}
             </h3>
           </Link>

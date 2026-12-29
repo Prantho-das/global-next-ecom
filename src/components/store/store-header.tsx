@@ -262,7 +262,7 @@ export function StoreHeader({
               />
             </button>
 
-            <nav className="flex items-center md:justify-center xl:justify-start gap-4 sm:gap-6 px-4 xl:px-0 xl:ml-6 flex-1 font-semibold text-[13px] tracking-wide text-slate-700 flex-wrap">
+            <nav className="flex items-center md:justify-center xl:justify-start gap-4 sm:gap-6 px-4 xl:px-0 xl:ml-6 flex-1 font-semibold text-sm tracking-wide text-slate-700 flex-wrap">
               {mainMenu.length > 0 ? (
                 mainMenu.map((item) => (
                   <div key={item.id} className="relative group">
@@ -270,7 +270,7 @@ export function StoreHeader({
                       href={item.url}
                       target={item.openInNewTab ? "_blank" : undefined}
                       rel={item.openInNewTab ? "noopener noreferrer" : undefined}
-                      className="hover:text-[#5F9118] transition-colors h-full min-h-[48px] inline-flex items-center gap-1.5 text-[13px] font-bold shrink-0"
+                      className="hover:text-[#5F9118] transition-colors h-full min-h-[48px] inline-flex items-center gap-1.5 text-sm font-semibold shrink-0"
                     >
                       <span>{item.label}</span>
                       {item.badge && (
@@ -337,7 +337,7 @@ export function StoreHeader({
               ) : (
                 <Link
                   href="/products"
-                  className="hover:text-[#5F9118] transition-colors h-full min-h-[48px] flex items-center text-[13px] font-bold shrink-0"
+                  className="hover:text-[#5F9118] transition-colors h-full min-h-[48px] flex items-center text-sm font-semibold shrink-0"
                 >
                   সকল পণ্য
                 </Link>
@@ -346,7 +346,7 @@ export function StoreHeader({
                 <Link
                   key={cat.id}
                   href={`/category/${encodeURIComponent(cat.slug)}`}
-                  className="hover:text-[#5F9118] transition-colors h-full min-h-[48px] flex items-center text-[13px] font-bold shrink-0"
+                  className="hover:text-[#5F9118] transition-colors h-full min-h-[48px] flex items-center text-sm font-semibold shrink-0"
                 >
                   {cat.name}
                 </Link>
@@ -354,14 +354,14 @@ export function StoreHeader({
               {mainMenu.length === 0 && (
                 <Link
                   href="/track"
-                  className="hover:text-[#5F9118] transition-colors h-full min-h-[48px] flex items-center text-[13px] font-bold shrink-0"
+                  className="hover:text-[#5F9118] transition-colors h-full min-h-[48px] flex items-center text-[13px] font-semibold shrink-0"
                 >
                   অর্ডার ট্র্যাকিং
                 </Link>
               )}
             </nav>
 
-            <div className="hidden lg:flex items-center gap-2 text-xs font-bold text-[#0F2920] shrink-0">
+            <div className="hidden lg:flex items-center gap-2 text-sm font-semibold text-[#0F2920] shrink-0">
               <Phone className="w-3.5 h-3.5 text-[#5F9118]" />
               <span>{supportPhone}</span>
             </div>

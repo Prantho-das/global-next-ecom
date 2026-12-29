@@ -20,7 +20,7 @@ export function StoreCampaignBento({
         <div className="flex flex-col gap-4">
           <Link
             href={config.mainLink}
-            className="group relative rounded-xl overflow-hidden shadow-card-sm hover:shadow-card-md border border-slate-200/80 bg-slate-900 block"
+            className="group relative rounded-lg overflow-hidden shadow-card-sm hover:shadow-card-md border border-slate-200/80 bg-slate-900 block"
           >
             <Image
               src={config.mainImg}
@@ -31,17 +31,17 @@ export function StoreCampaignBento({
               className="w-full h-auto aspect-[3/1] object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
             />
             <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/40 to-transparent flex flex-col justify-center p-5 sm:p-6 text-white">
-              <span className="bg-[#5F9118] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full w-fit uppercase tracking-wider mb-1.5 shadow-xs">
+              <span className="bg-[#5F9118] text-white text-[11px] font-semibold px-2.5 py-0.5 rounded-full w-fit uppercase tracking-wider mb-4 shadow-xs">
                 {config.mainBadge}
               </span>
-              <h3 className="text-lg sm:text-2xl font-black text-white leading-tight drop-shadow-md">
+              <h3 className="text-lg sm:text-xl font-semibold text-white leading-tight drop-shadow-md">
                 {config.mainTitle}
               </h3>
               <p className="text-xs sm:text-sm text-slate-200 mt-1 max-w-xs drop-shadow">
                 {config.mainSubtitle}
               </p>
               <div className="mt-3">
-                <span className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-white bg-[#5F9118] group-hover:bg-[#487D12] px-3.5 py-1.5 rounded-full shadow-md transition-colors">
+                <span className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-white bg-[#5F9118] group-hover:bg-[#487D12] px-3.5 py-1.5 rounded-full shadow-md transition-colors">
                   <span>পণ্য দেখুন</span>
                   <ArrowUpRight className="w-3.5 h-3.5" />
                 </span>
@@ -52,7 +52,7 @@ export function StoreCampaignBento({
           <div className="grid grid-cols-2 gap-4">
             <Link
               href={config.leftLink}
-              className="group relative rounded-xl overflow-hidden shadow-card-sm hover:shadow-card-md border border-slate-200/80 bg-slate-100 block"
+              className="group relative rounded-lg overflow-hidden shadow-card-sm hover:shadow-card-md border border-slate-200/80 bg-slate-100 block"
             >
               <Image
                 src={config.leftImg}
@@ -63,7 +63,7 @@ export function StoreCampaignBento({
                 className="w-full h-auto aspect-square object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent flex items-end p-3.5">
-                <span className="text-xs font-bold text-white bg-[#5F9118] px-3 py-1 rounded-full shadow-sm flex items-center gap-1">
+                <span className="text-sm font-semibold text-white bg-[#5F9118] px-4 py-2 rounded-full shadow-sm flex items-center gap-1">
                   অর্ডার করুন <ArrowUpRight className="w-3.5 h-3.5" />
                 </span>
               </div>
@@ -71,7 +71,7 @@ export function StoreCampaignBento({
 
             <Link
               href={config.rightLink}
-              className="group relative rounded-xl overflow-hidden shadow-card-sm hover:shadow-card-md border border-slate-200/80 bg-slate-100 block"
+              className="group relative rounded-lg overflow-hidden shadow-card-sm hover:shadow-card-md border border-slate-200/80 bg-slate-100 block"
             >
               <Image
                 src={config.rightImg}
@@ -82,7 +82,7 @@ export function StoreCampaignBento({
                 className="w-full h-auto aspect-square object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent flex items-end p-3.5">
-                <span className="text-xs font-bold text-white bg-[#5F9118] px-3 py-1 rounded-full shadow-sm flex items-center gap-1">
+                <span className="text-sm font-semibold text-white bg-[#5F9118] px-4 py-2 rounded-full shadow-sm flex items-center gap-1">
                   অর্ডার করুন <ArrowUpRight className="w-3.5 h-3.5" />
                 </span>
               </div>
@@ -91,7 +91,7 @@ export function StoreCampaignBento({
         </div>
 
         <div className="flex flex-col">
-          <div className="group relative rounded-xl overflow-hidden shadow-card-sm hover:shadow-card-md border border-slate-200/80 bg-white flex-1">
+          <div className="group relative rounded-lg overflow-hidden shadow-card-sm hover:shadow-card-md border border-slate-200/80 bg-white flex-1">
             <Image
               src={config.deliveryImg}
               alt={config.deliveryTitle}
@@ -115,7 +115,7 @@ export function StoreCampaignBento({
                   <Truck className="w-5 h-5" />
                 </div>
                 <div>
-                  <p className="text-sm sm:text-base font-bold text-[#0F2920] leading-tight">
+                  <p className="text-sm sm:text-base font-semibold text-[#0F2920] leading-tight">
                     {config.deliveryTitle}
                   </p>
                   <p className="text-xs text-slate-500 mt-0.5">
@@ -126,7 +126,7 @@ export function StoreCampaignBento({
 
               <a
                 href={`tel:${supportPhone}`}
-                className="bg-[#5F9118] hover:bg-[#487D12] text-white text-xs font-bold px-3.5 py-2 rounded-lg shrink-0 transition-colors shadow-sm"
+                className="bg-[#5F9118] hover:bg-[#487D12] text-white text-sm font-semibold px-3.5 py-2 rounded-full shrink-0 transition-colors shadow-sm"
               >
                 কল দিন
               </a>
