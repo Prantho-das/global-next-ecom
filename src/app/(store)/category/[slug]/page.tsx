@@ -99,11 +99,11 @@ export default async function StoreCategoryPage({
         </span>
       </div>
 
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-slate-200">
-        <div>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-slate-200">
+        <div className="shrink-0">
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#5F9118] animate-pulse" />
-            <h1 className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight">
+            <span className="w-2.5 h-2.5 rounded-full bg-[#5F9118] animate-pulse shrink-0" />
+            <h1 className="text-xl sm:text-2xl font-semibold text-slate-800 tracking-tight">
               {category.name}
             </h1>
           </div>
@@ -112,10 +112,10 @@ export default async function StoreCategoryPage({
           </p>
         </div>
 
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none text-xs">
+        <div className="flex items-center gap-2 overflow-x-auto min-w-0 pb-1 scrollbar-none text-xs">
           <Link
             href="/products"
-            className="px-3 py-1.5 rounded-full font-bold transition-all shrink-0 bg-white text-slate-700 hover:bg-slate-100 border border-slate-200"
+            className="px-3 py-1.5 rounded-full font-medium transition-all shrink-0 bg-white text-slate-700 hover:bg-slate-100 border border-slate-200"
           >
             সকল পণ্য
           </Link>
@@ -123,7 +123,7 @@ export default async function StoreCategoryPage({
             <Link
               key={sub.id}
               href={`/category/${encodeURIComponent(sub.slug)}`}
-              className="px-3 py-1.5 rounded-full font-bold transition-all shrink-0 bg-[#EBF7EF] text-[#5F9118] hover:bg-[#5F9118] hover:text-white border border-[#5F9118]/20"
+              className="px-3 py-1.5 rounded-full font-medium transition-all shrink-0 bg-[#EBF7EF] text-[#5F9118] hover:bg-[#5F9118] hover:text-white border border-[#5F9118]/20"
             >
               {sub.name}
             </Link>
@@ -133,7 +133,7 @@ export default async function StoreCategoryPage({
 
       <form
         method="GET"
-        className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs grid grid-cols-1 sm:grid-cols-3 gap-3 items-center"
+        className="bg-white rounded-lg border border-slate-200/80 p-4 shadow-xs grid grid-cols-1 sm:grid-cols-3 gap-3 items-center"
       >
         <div className="relative sm:col-span-2">
           <input
@@ -142,7 +142,7 @@ export default async function StoreCategoryPage({
             type="search"
             defaultValue={query.q ?? ""}
             placeholder={`${category.name}-এ পণ্য খুঁজুন...`}
-            className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-[#5F9118]"
+            className="w-full pl-9 pr-3 py-2 rounded-lg border border-slate-200 text-xs focus:outline-none focus:border-[#5F9118]"
           />
           <Search className="absolute left-3 top-2.5 w-3.5 h-3.5 text-slate-400" />
         </div>
@@ -152,7 +152,7 @@ export default async function StoreCategoryPage({
             id="cat-sort"
             name="sort"
             defaultValue={sort}
-            className="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs text-slate-700 focus:outline-none focus:border-[#5F9118] bg-slate-50/50"
+            className="flex-1 px-3 py-2 rounded-lg border border-slate-200 text-xs text-slate-700 focus:outline-none focus:border-[#5F9118] bg-slate-50/50"
           >
             <option value="newest">নতুন পণ্য আগে</option>
             <option value="price_asc">মূল্য: কম থেকে বেশি</option>
@@ -160,7 +160,7 @@ export default async function StoreCategoryPage({
           </select>
           <button
             type="submit"
-            className="bg-[#5F9118] hover:bg-[#487D12] text-white px-4 py-2 rounded-xl text-xs font-bold transition-all shadow-xs shrink-0"
+            className="bg-[#5F9118] hover:bg-[#487D12] text-white px-4 py-2 rounded-lg text-xs font-semibold transition-all shadow-xs shrink-0"
           >
             ফিল্টার
           </button>
@@ -168,7 +168,7 @@ export default async function StoreCategoryPage({
       </form>
 
       {page.items.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center text-slate-500">
+        <div className="bg-white rounded-lg border border-slate-200 p-12 text-center text-slate-500">
           <p className="font-bold text-base mb-1">
             এই ক্যাটাগরিতে কোনো পণ্য পাওয়া যায়নি
           </p>
@@ -177,7 +177,7 @@ export default async function StoreCategoryPage({
           </p>
           <Link
             href="/products"
-            className="mt-4 inline-block bg-[#5F9118] text-white text-xs font-bold px-4 py-2 rounded-xl"
+            className="mt-4 inline-block bg-[#5F9118] text-white text-xs font-semibold px-4 py-2 rounded-md"
           >
             সকল পণ্য দেখুন
           </Link>

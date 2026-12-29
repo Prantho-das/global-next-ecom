@@ -45,9 +45,9 @@ export default async function StoreProductsPage({
 
   return (
     <div className="py-6 font-sans space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-slate-200">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-slate-200">
+        <div className="shrink-0">
+          <h1 className="text-xl sm:text-2xl font-semibold text-slate-800 tracking-tight">
             সকল অর্গানিক ও প্রাকৃতিক পণ্যসমূহ
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-1">
@@ -55,14 +55,13 @@ export default async function StoreProductsPage({
           </p>
         </div>
 
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none text-xs">
+        <div className="flex items-center gap-2 overflow-x-auto min-w-0 pb-1 scrollbar-none text-xs">
           <Link
             href="/products"
-            className={`px-3 py-1.5 rounded-full font-bold transition-all shrink-0 ${
-              !params.category
+            className={`px-3 py-1.5 rounded-full font-medium transition-all shrink-0 ${!params.category
                 ? "bg-[#5F9118] text-white"
                 : "bg-white text-slate-700 hover:bg-slate-100 border border-slate-200"
-            }`}
+              }`}
           >
             সবগুলো
           </Link>
@@ -72,11 +71,10 @@ export default async function StoreProductsPage({
               <Link
                 key={c.id}
                 href={`/category/${encodeURIComponent(c.slug)}`}
-                className={`px-3 py-1.5 rounded-full font-bold transition-all shrink-0 ${
-                  active
+                className={`px-3 py-1.5 rounded-full font-medium transition-all shrink-0 ${active
                     ? "bg-[#5F9118] text-white"
                     : "bg-white text-slate-700 hover:bg-slate-100 border border-slate-200"
-                }`}
+                  }`}
               >
                 {c.name}
               </Link>
@@ -87,7 +85,7 @@ export default async function StoreProductsPage({
 
       <form
         method="GET"
-        className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-center"
+        className="bg-white rounded-lg border border-slate-200/80 p-4 shadow-xs grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-center"
       >
         <div className="relative">
           <input
@@ -96,7 +94,7 @@ export default async function StoreProductsPage({
             type="search"
             defaultValue={params.q ?? ""}
             placeholder="পণ্য সার্চ করুন..."
-            className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-[#5F9118]"
+            className="w-full pl-9 pr-3 py-2 rounded-lg border border-slate-200 text-xs focus:outline-none focus:border-[#5F9118]"
           />
           <Search className="absolute left-3 top-2.5 w-3.5 h-3.5 text-slate-400" />
         </div>
@@ -106,7 +104,7 @@ export default async function StoreProductsPage({
             id="store-cat"
             name="category"
             defaultValue={params.category ?? ""}
-            className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-slate-700 focus:outline-none focus:border-[#5F9118] bg-slate-50/50"
+            className="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs text-slate-700 focus:outline-none focus:border-[#5F9118] bg-slate-50/50"
           >
             <option value="">সকল ক্যাটাগরি</option>
             {categories.map((c) => (
@@ -122,7 +120,7 @@ export default async function StoreProductsPage({
             id="store-brand"
             name="brand"
             defaultValue={params.brand ?? ""}
-            className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-slate-700 focus:outline-none focus:border-[#5F9118] bg-slate-50/50"
+            className="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs text-slate-700 focus:outline-none focus:border-[#5F9118] bg-slate-50/50"
           >
             <option value="">সকল ব্র্যান্ড</option>
             {brands.map((b) => (
@@ -138,7 +136,7 @@ export default async function StoreProductsPage({
             id="store-sort"
             name="sort"
             defaultValue={sort}
-            className="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs text-slate-700 focus:outline-none focus:border-[#5F9118] bg-slate-50/50"
+            className="flex-1 px-3 py-2 rounded-lg border border-slate-200 text-xs text-slate-700 focus:outline-none focus:border-[#5F9118] bg-slate-50/50"
           >
             <option value="newest">নতুন পণ্য আগে</option>
             <option value="price_asc">মূল্য: কম থেকে বেশি</option>
@@ -146,7 +144,7 @@ export default async function StoreProductsPage({
           </select>
           <button
             type="submit"
-            className="bg-[#5F9118] hover:bg-[#487D12] text-white px-4 py-2 rounded-xl text-xs font-bold transition-all shadow-xs shrink-0"
+            className="bg-[#5F9118] hover:bg-[#487D12] text-white px-4 py-2 rounded-lg text-xs font-semibold transition-all shadow-xs shrink-0"
           >
             ফিল্টার
           </button>
@@ -154,14 +152,14 @@ export default async function StoreProductsPage({
       </form>
 
       {page.items.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center text-slate-500">
+        <div className="bg-white rounded-lg border border-slate-200 p-12 text-center text-slate-500">
           <p className="font-bold text-base mb-1">কোন পণ্য খুঁজে পাওয়া যায়নি</p>
           <p className="text-xs text-slate-400">
             অনুগ্রহ করে অন্য শব্দ বা ক্যাটাগরি দিয়ে চেষ্টা করুন
           </p>
           <Link
             href="/products"
-            className="mt-4 inline-block bg-[#5F9118] text-white text-xs font-bold px-4 py-2 rounded-xl"
+            className="mt-4 inline-block bg-[#5F9118] text-white text-xs font-semibold px-4 py-2 rounded-md"
           >
             সকল পণ্য দেখুন
           </Link>

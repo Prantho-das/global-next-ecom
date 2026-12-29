@@ -342,15 +342,15 @@ export function PdpClient({
             <span className="text-xs font-bold text-[#5F9118] uppercase tracking-wider">
               {brandName || "BASA World Organic"}
             </span>
-            <h1 className="text-xl sm:text-2xl lg:text-3xl font-black text-slate-800 tracking-tight mt-1 leading-snug">
+            <h1 className="text-xl sm:text-2xl lg:text-3xl font-semibold text-slate-800 tracking-tight mt-1 leading-snug">
               {productName}
             </h1>
             <div className="flex items-center gap-2 mt-2 text-xs">
-              <span className="text-[#E8B65D] font-bold text-sm">★★★★★</span>
+              <span className="text-[#E8B65D] font-semibold text-sm">★★★★★</span>
               <span className="text-slate-500 font-semibold">(৫.০ / ৪৮ রিভিউ)</span>
               <span>•</span>
               <span
-                className={`font-bold ${
+                className={`font-semibold ${
                   outOfStock ? "text-red-500" : "text-[#5F9118]"
                 }`}
               >

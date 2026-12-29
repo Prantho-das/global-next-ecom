@@ -29,7 +29,7 @@ export function StoreFooter({
   const year = new Date().getFullYear();
 
   return (
-    <footer className="bg-gradient-to-b from-[#0F3F0D] via-[#0b2f0a] to-[#071f06] text-white pt-10 sm:pt-14 pb-24 md:pb-10 border-t-2 border-[#5F9118] w-full relative overflow-hidden mt-12">
+    <footer className="bg-gradient-to-b from-[#0F3F0D] via-[#0b2f0a] to-[#071f06] text-white pt-10 sm:pt-14 pb-24 md:pb-10 border-t-2 border-[#5F9118] w-full relative overflow-hidden">
       <div
         className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-32 bg-[#5F9118]/15 blur-3xl pointer-events-none"
         aria-hidden="true"

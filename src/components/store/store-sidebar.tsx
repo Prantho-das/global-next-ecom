@@ -156,7 +156,7 @@ export function StoreSidebar({
                       className="flex items-center gap-2.5 truncate flex-1 min-w-0"
                     >
                       <Icon className="w-4 h-4 text-slate-400 group-hover:text-[#5F9118] transition-colors shrink-0" />
-                      <span className="truncate text-xs font-bold text-slate-700 group-hover:text-[#5F9118]">
+                      <span className="truncate text-sm font-medium text-slate-700 group-hover:text-[#5F9118]">
                         {category.name}
                       </span>
                     </Link>
@@ -183,7 +183,7 @@ export function StoreSidebar({
                         <Link
                           key={idx}
                           href={`/category/${encodeURIComponent(sub.slug)}`}
-                          className="flex items-center justify-between py-1.5 px-2.5 rounded-md text-xs font-medium text-slate-600 hover:text-[#5F9118] hover:bg-white transition-colors"
+                          className="flex items-center justify-between py-1.5 px-2.5 rounded-md text-sm font-medium text-slate-600 hover:text-[#5F9118] hover:bg-white transition-colors"
                         >
                           <span className="truncate">• {sub.label}</span>
                         </Link>
@@ -198,7 +198,7 @@ export function StoreSidebar({
           <div className="p-3 bg-slate-50 border-t border-slate-200 text-xs space-y-1.5">
             <Link
               href="/track"
-              className="flex items-center gap-2 text-slate-700 hover:text-[#5F9118] font-bold py-1"
+              className="flex items-center gap-2 text-slate-700 hover:text-[#5F9118] font-semibold py-1"
             >
               <Truck className="w-4 h-4 text-[#5F9118]" />
               <span>লাইভ অর্ডার ট্র্যাকিং</span>

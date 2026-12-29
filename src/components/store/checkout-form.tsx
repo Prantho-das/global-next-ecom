@@ -117,15 +117,15 @@ export function CheckoutForm({
   const dynamicTree: Record<string, Record<string, Record<string, string[]>>> =
     shippingLocations.length > 0
       ? shippingLocations.reduce<
-          Record<string, Record<string, Record<string, string[]>>>
-        >((acc, loc) => {
-          const cMap = (acc[loc.country] ??= {});
-          const sMap = (cMap[loc.state] ??= {});
-          const existingThanas =
-            LOCATION_TREE[loc.country]?.[loc.state]?.[loc.area] ?? [loc.area];
-          sMap[loc.area] = existingThanas;
-          return acc;
-        }, {})
+        Record<string, Record<string, Record<string, string[]>>>
+      >((acc, loc) => {
+        const cMap = (acc[loc.country] ??= {});
+        const sMap = (cMap[loc.state] ??= {});
+        const existingThanas =
+          LOCATION_TREE[loc.country]?.[loc.state]?.[loc.area] ?? [loc.area];
+        sMap[loc.area] = existingThanas;
+        return acc;
+      }, {})
       : LOCATION_TREE;
 
   const initialCountry =
@@ -189,8 +189,8 @@ export function CheckoutForm({
       : matchedRule !== undefined
         ? Math.round(matchedRule.cost * 100)
         : (country === "Bangladesh" && district === "Dhaka"
-            ? insideDhakaFee
-            : outsideDhakaFee) * 100 || DEFAULT_FLAT_SHIPPING_POISHA;
+          ? insideDhakaFee
+          : outsideDhakaFee) * 100 || DEFAULT_FLAT_SHIPPING_POISHA;
 
   async function handleSendOtp() {
     setError(null);
@@ -268,7 +268,7 @@ export function CheckoutForm({
         <form onSubmit={handleSubmit} className="bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 shadow-xs space-y-5">
           <div>
             <span className="text-xs font-bold text-[#5F9118] uppercase tracking-wider">ক্যাশ অন ডেলিভারি</span>
-            <h2 className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight mt-1">
+            <h2 className="text-xl sm:text-2xl font-semibold text-slate-800 tracking-tight mt-1">
               ডেলিভারি ঠিকানা ও তথ্য
             </h2>
           </div>
@@ -392,7 +392,7 @@ export function CheckoutForm({
                     setDistrict(nextDist);
                     setThana(
                       dynamicTree[nextCountry]?.[nextState]?.[nextDist]?.[0] ??
-                        "",
+                      "",
                     );
                     setCouponPreview(null);
                   }}
@@ -582,12 +582,12 @@ export function CheckoutForm({
                 {formatBdt(
                   couponPreview !== null
                     ? Math.max(
-                        0,
-                        couponPreview.subtotal -
-                          couponPreview.campaignDiscountTotal -
-                          couponPreview.couponDiscount,
-                      ) +
-                        (couponPreview.freeShippingApplied ? 0 : shippingFeePoisha)
+                      0,
+                      couponPreview.subtotal -
+                      couponPreview.campaignDiscountTotal -
+                      couponPreview.couponDiscount,
+                    ) +
+                    (couponPreview.freeShippingApplied ? 0 : shippingFeePoisha)
                     : subtotal + shippingFeePoisha,
                 )}
               </span>
