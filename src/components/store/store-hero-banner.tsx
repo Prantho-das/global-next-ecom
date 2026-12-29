@@ -41,23 +41,25 @@ export function StoreHeroBanner({
   return (
     <section className="w-full mb-4 font-sans">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5 items-stretch w-full">
-        <div className="lg:col-span-8 relative group rounded-2xl overflow-hidden shadow-card-sm border border-brand-border/20 bg-gray-100 flex items-center h-[210px] sm:h-[300px] md:h-[360px] lg:h-[400px]">
-          <div className="relative w-full h-full overflow-hidden">
+        <div className="lg:col-span-8 relative group rounded-2xl overflow-hidden shadow-card-sm border border-brand-border/20 bg-gray-100">
+          <div className="grid w-full h-full overflow-hidden">
             {slides.map((slide, index) => (
               <div
                 key={slide.id}
-                className={`absolute inset-0 w-full h-full transition-opacity duration-700 ease-in-out ${
+                className={`col-start-1 row-start-1 w-full h-full transition-opacity duration-700 ease-in-out ${
                   index === currentSlide
                     ? "opacity-100 z-10"
                     : "opacity-0 z-0 pointer-events-none"
                 }`}
               >
-                <Link href={slide.link} className="block w-full h-full relative">
+                <Link href={slide.link} className="block w-full h-full">
                   <Image
                     src={slide.img}
                     alt={slide.alt}
-                    fill
-                    className="object-cover object-center"
+                    width={1280}
+                    height={720}
+                    sizes="(min-width: 1024px) 66vw, 100vw"
+                    className="w-full h-full aspect-[16/8] object-cover object-center"
                     priority={index === 0}
                   />
                 </Link>
@@ -100,29 +102,33 @@ export function StoreHeroBanner({
           </div>
         </div>
 
-        <div className="lg:col-span-4 flex flex-col sm:flex-row lg:flex-col gap-4 lg:gap-5 justify-between h-auto lg:h-[400px]">
+        <div className="lg:col-span-4 flex flex-col sm:flex-row lg:flex-col gap-4 lg:gap-5 justify-between">
           <Link
             href={sideTop.link}
-            className="flex-1 rounded-2xl overflow-hidden shadow-card-sm hover:shadow-card-md border border-slate-200/80 bg-gray-100 transition-all group h-[140px] sm:h-[180px] lg:h-[190px] relative block"
+            className="flex-1 rounded-2xl overflow-hidden shadow-card-sm hover:shadow-card-md border border-slate-200/80 bg-gray-100 transition-all group block"
           >
             <Image
               src={sideTop.img}
               alt={sideTop.alt}
-              fill
-              className="object-cover object-center group-hover:scale-105 transition-transform duration-300"
+              width={640}
+              height={360}
+              sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+              className="w-full h-full aspect-[16/9] object-cover object-center group-hover:scale-105 transition-transform duration-300"
               priority
             />
           </Link>
 
           <Link
             href={sideBottom.link}
-            className="flex-1 rounded-2xl overflow-hidden shadow-card-sm hover:shadow-card-md border border-slate-200/80 bg-gray-100 transition-all group h-[140px] sm:h-[180px] lg:h-[190px] relative block"
+            className="flex-1 rounded-2xl overflow-hidden shadow-card-sm hover:shadow-card-md border border-slate-200/80 bg-gray-100 transition-all group block"
           >
             <Image
               src={sideBottom.img}
               alt={sideBottom.alt}
-              fill
-              className="object-cover object-center group-hover:scale-105 transition-transform duration-300"
+              width={640}
+              height={360}
+              sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+              className="w-full h-full aspect-[16/9] object-cover object-center group-hover:scale-105 transition-transform duration-300"
             />
           </Link>
         </div>

@@ -20,13 +20,15 @@ export function StoreCampaignBento({
         <div className="flex flex-col gap-4">
           <Link
             href={config.mainLink}
-            className="group relative rounded-xl overflow-hidden shadow-card-sm hover:shadow-card-md border border-slate-200/80 bg-slate-900 flex-1 min-h-[190px] relative"
+            className="group relative rounded-xl overflow-hidden shadow-card-sm hover:shadow-card-md border border-slate-200/80 bg-slate-900 block"
           >
             <Image
               src={config.mainImg}
               alt={config.mainTitle}
-              fill
-              className="object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+              width={900}
+              height={300}
+              sizes="(min-width: 768px) 50vw, 100vw"
+              className="w-full h-auto aspect-[3/1] object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
             />
             <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/40 to-transparent flex flex-col justify-center p-5 sm:p-6 text-white">
               <span className="bg-[#5F9118] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full w-fit uppercase tracking-wider mb-1.5 shadow-xs">
@@ -50,13 +52,15 @@ export function StoreCampaignBento({
           <div className="grid grid-cols-2 gap-4">
             <Link
               href={config.leftLink}
-              className="group relative rounded-xl overflow-hidden shadow-card-sm hover:shadow-card-md border border-slate-200/80 bg-slate-100 aspect-square relative"
+              className="group relative rounded-xl overflow-hidden shadow-card-sm hover:shadow-card-md border border-slate-200/80 bg-slate-100 block"
             >
               <Image
                 src={config.leftImg}
                 alt="অর্গানিক ফুড ও খাঁটি উপাদান"
-                fill
-                className="object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+                width={450}
+                height={450}
+                sizes="(min-width: 768px) 25vw, 50vw"
+                className="w-full h-auto aspect-square object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent flex items-end p-3.5">
                 <span className="text-xs font-bold text-white bg-[#5F9118] px-3 py-1 rounded-full shadow-sm flex items-center gap-1">
@@ -67,13 +71,15 @@ export function StoreCampaignBento({
 
             <Link
               href={config.rightLink}
-              className="group relative rounded-xl overflow-hidden shadow-card-sm hover:shadow-card-md border border-slate-200/80 bg-slate-100 aspect-square relative"
+              className="group relative rounded-xl overflow-hidden shadow-card-sm hover:shadow-card-md border border-slate-200/80 bg-slate-100 block"
             >
               <Image
                 src={config.rightImg}
                 alt="প্রাকৃতিক চাষাবাদ ও তাজা খাদ্য"
-                fill
-                className="object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+                width={450}
+                height={450}
+                sizes="(min-width: 768px) 25vw, 50vw"
+                className="w-full h-auto aspect-square object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent flex items-end p-3.5">
                 <span className="text-xs font-bold text-white bg-[#5F9118] px-3 py-1 rounded-full shadow-sm flex items-center gap-1">
@@ -85,12 +91,14 @@ export function StoreCampaignBento({
         </div>
 
         <div className="flex flex-col">
-          <div className="group relative rounded-xl overflow-hidden shadow-card-sm hover:shadow-card-md border border-slate-200/80 bg-white flex-1 min-h-[380px] flex flex-col justify-between relative">
+          <div className="group relative rounded-xl overflow-hidden shadow-card-sm hover:shadow-card-md border border-slate-200/80 bg-white flex-1">
             <Image
               src={config.deliveryImg}
               alt={config.deliveryTitle}
-              fill
-              className="object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+              width={720}
+              height={600}
+              sizes="(min-width: 768px) 50vw, 100vw"
+              className="w-full h-full aspect-[6/5] object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
             />
 
             <a
