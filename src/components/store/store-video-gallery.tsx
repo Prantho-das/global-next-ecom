@@ -27,7 +27,7 @@ export function StoreVideoGallery({
             ভিডিও গ্যালারি
           </span>
         </div>
-        <h2 className="text-lg sm:text-2xl font-black text-slate-800 tracking-tight">
+        <h2 className="text-lg sm:text-2xl lg:text-3xl font-semibold text-slate-800 tracking-tight">
           {title}
         </h2>
         <div className="w-16 h-1 bg-[#5F9118] mx-auto mt-2 rounded-full" />

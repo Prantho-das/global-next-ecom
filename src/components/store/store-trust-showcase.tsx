@@ -34,7 +34,7 @@ export function StoreTrustShowcase({
         </span>
         <h2
           id="trust-showcase-title"
-          className="text-lg sm:text-3xl lg:text-4xl font-extrabold text-[#0F2920] tracking-tight leading-snug sm:leading-tight"
+          className="text-lg sm:text-3xl lg:text-4xl font-semibold text-[#0F2920] tracking-tight leading-snug sm:leading-tight"
         >
           {config.title}
         </h2>

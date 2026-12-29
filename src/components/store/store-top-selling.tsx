@@ -63,7 +63,7 @@ export function StoreTopSelling({
         </div>
         <h2
           id="top-selling-heading"
-          className="text-lg sm:text-2xl font-black text-slate-800 tracking-tight"
+          className="text-lg sm:text-2xl lg:text-3xl font-semibold text-slate-800 tracking-tight"
         >
           {title}
         </h2>

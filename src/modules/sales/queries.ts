@@ -91,12 +91,18 @@ export const getStoreHomeDataCached = unstable_cache(
               WHERE r.product_id = products.id
                 AND r.status = 'approved'
             ), 0) AS SIGNED)`,
+            categorySlugs: sql<string>`COALESCE((
+              SELECT GROUP_CONCAT(c.slug)
+              FROM product_categories pc
+              INNER JOIN categories c ON c.id = pc.category_id
+              WHERE pc.product_id = products.id
+            ), '')`,
           })
           .from(products)
           .leftJoin(brands, eq(products.brandId, brands.id))
           .where(and(eq(products.status, "active"), isNull(products.deletedAt)))
           .orderBy(desc(products.createdAt))
-          .limit(12),
+          .limit(24),
         db
           .select({
             id: products.id,
@@ -183,9 +189,26 @@ export const getStoreHomeDataCached = unstable_cache(
 
     const totalActiveProducts = totalCountRows[0]?.count ?? 0;
 
+    const hasCategory = (
+      item: (typeof featured)[number],
+      slugs: readonly string[],
+    ): boolean => {
+      const itemSlugs = (item.categorySlugs ?? "").split(",");
+      return slugs.some((slug) => itemSlugs.includes(slug));
+    };
+
+    const honeyOil = featured.filter((item) =>
+      hasCategory(item, ["honey", "oil"]),
+    );
+    const nutsDates = featured.filter((item) =>
+      hasCategory(item, ["nuts", "dates", "special"]),
+    );
+
     return {
       featured,
       topSelling,
+      honeyOil,
+      nutsDates,
       rootCategories,
       allBrands,
       totalActiveProducts,

@@ -19,13 +19,13 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function StoreHomePage() {
-  const [{ featured, topSelling, rootCategories }, settings] = await Promise.all([
-    getStoreHomeDataCached(),
-    getSiteSettings(),
-  ]);
+  const [
+    { featured, topSelling, honeyOil, nutsDates, rootCategories },
+    settings,
+  ] = await Promise.all([getStoreHomeDataCached(), getSiteSettings()]);
 
   return (
-    <div className="space-y-10 sm:space-y-12 w-full font-sans">
+    <div className="flex flex-col gap-20 sm:gap-28 lg:gap-32 w-full font-sans [&>section]:my-0">
       <StoreHeroBanner
         slides={settings.heroSlides}
         sideTop={settings.heroSideTop}
@@ -48,6 +48,20 @@ export default async function StoreHomePage() {
         subtitle={settings.featuredSectionSubtitle}
         products={featured}
         viewAllHref="/products"
+      />
+
+      <StoreProductSlider
+        title={settings.honeyOilSectionTitle}
+        subtitle={settings.honeyOilSectionSubtitle}
+        products={honeyOil}
+        viewAllHref="/products?category=honey"
+      />
+
+      <StoreProductSlider
+        title={settings.nutsDatesSectionTitle}
+        subtitle={settings.nutsDatesSectionSubtitle}
+        products={nutsDates}
+        viewAllHref="/products?category=nuts"
       />
 
       <StoreTrustShowcase config={settings.trustSection} />

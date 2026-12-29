@@ -48,7 +48,7 @@ export function StoreCategorySection({
         <div>
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-[#5F9118] animate-pulse" />
-            <h2 className="text-base sm:text-xl lg:text-2xl font-black text-slate-800 tracking-tight">
+            <h2 className="text-base sm:text-xl lg:text-3xl font-semibold text-slate-800 tracking-tight">
               {title}
             </h2>
           </div>
