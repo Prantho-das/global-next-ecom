@@ -46,7 +46,7 @@ export default async function CartPage() {
           </Link>
         </div>
       ) : (
-        <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs space-y-6">
+        <div className="bg-white rounded-lg border border-slate-200/80 p-6 shadow-xs space-y-6">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs sm:text-sm">
               <thead className="border-b border-slate-200 text-slate-400 font-semibold uppercase text-[11px]">
@@ -88,7 +88,7 @@ export default async function CartPage() {
           </div>
 
           <div className="pt-4 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div className="text-base sm:text-lg font-black text-slate-800">
+            <div className="text-base sm:text-lg font-semibold text-slate-800">
               সর্বমোট সাবটোটাল:{" "}
               <span className="text-[#5F9118] text-xl sm:text-2xl ml-1">
                 {formatBdt(cart.subtotal)}

@@ -78,16 +78,15 @@ export function CartDrawer({ items, subtotal }: CartDrawerProps) {
         role="dialog"
         aria-modal="true"
         aria-label="শপিং ব্যাগ"
-        className={`fixed inset-y-0 right-0 h-full w-full max-w-[420px] bg-white z-50 shadow-2xl transform ${
-          open ? "translate-x-0" : "translate-x-full"
-        } transition-transform duration-300 ease-in-out flex flex-col font-sans`}
+        className={`fixed inset-y-0 right-0 h-full w-full max-w-[420px] bg-white z-50 shadow-2xl transform ${open ? "translate-x-0" : "translate-x-full"
+          } transition-transform duration-300 ease-in-out flex flex-col font-sans`}
       >
         <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-white shrink-0">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-[#5F9118]/10 text-[#5F9118] flex items-center justify-center">
               <ShoppingBag className="w-4 h-4" />
             </div>
-            <h3 className="text-base sm:text-lg font-black text-slate-800 tracking-tight">
+            <h3 className="text-base sm:text-lg font-semibold text-slate-800 tracking-tight">
               আপনার শপিং ব্যাগ
             </h3>
             <span className="text-xs bg-[#5F9118] text-white px-2 py-0.5 rounded-full font-bold">
@@ -167,14 +166,14 @@ export function CartDrawer({ items, subtotal }: CartDrawerProps) {
                   <Link
                     href={`/products/${item.productSlug}`}
                     onClick={() => setOpen(false)}
-                    className="font-bold text-xs sm:text-sm text-slate-800 truncate block hover:text-[#5F9118]"
+                    className="font-semibold text-xs sm:text-sm text-slate-800 truncate block hover:text-[#5F9118]"
                   >
                     {item.productName}
                   </Link>
-                  <p className="text-[11px] text-slate-400 mt-0.5">
+                  <p className="text-xs text-slate-400 mt-0.5">
                     {item.sku} • {formatBdt(item.unitPrice)}
                   </p>
-                  <p className="text-xs sm:text-sm font-black text-[#0F3F0D] mt-1">
+                  <p className="text-xs sm:text-sm font-semibold text-[#0F3F0D] mt-1">
                     {formatBdt(item.unitPrice * item.qty)}
                   </p>
                 </div>
@@ -219,16 +218,16 @@ export function CartDrawer({ items, subtotal }: CartDrawerProps) {
 
         {items.length > 0 && (
           <div className="p-4 sm:p-5 border-t border-slate-100 bg-white shrink-0 space-y-3">
-            <div className="flex justify-between items-center text-sm font-bold text-slate-800">
+            <div className="flex justify-between items-center text-sm font-semibold text-slate-800">
               <span>মোট সাবটোটাল:</span>
-              <span className="text-base text-[#0F3F0D] font-black">
+              <span className="text-lg text-[#0F3F0D] font-semibold">
                 {formatBdt(subtotal)}
               </span>
             </div>
             <Link
               href="/checkout"
               onClick={() => setOpen(false)}
-              className="w-full bg-[#5F9118] hover:bg-[#487D12] active:scale-[0.99] text-white py-3 rounded-xl font-black text-sm flex items-center justify-center gap-2 shadow-md shadow-[#5F9118]/25 transition-all"
+              className="w-full bg-[#5F9118] hover:bg-[#487D12] active:scale-[0.99] text-white py-3 rounded-lg font-semibold text-sm flex items-center justify-center gap-2 shadow-md shadow-[#5F9118]/25 transition-all"
             >
               <span>অর্ডার সম্পন্ন করুন (ক্যাশ অন ডেলিভারি)</span>
               <ArrowRight className="w-4 h-4" />

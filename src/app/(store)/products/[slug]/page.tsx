@@ -64,9 +64,9 @@ export default async function StoreProductDetailPage({
         shippingLocations={settings.shippingLocations}
       />
 
-      <section className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs">
+      <section className="bg-white rounded-lg border border-slate-200/80 p-6 shadow-xs">
         <div className="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
-          <h2 className="text-base sm:text-lg font-black text-slate-800">
+          <h2 className="text-base sm:text-lg font-semibold text-slate-800">
             গ্রাহক পর্যালোচনা ও মতামত ({product.reviews.length})
           </h2>
           <span className="text-xs text-[#5F9118] font-bold">১০০% ভেরিফাইড ক্রেতা</span>
@@ -79,9 +79,9 @@ export default async function StoreProductDetailPage({
         ) : (
           <div className="space-y-3">
             {product.reviews.map((rev) => (
-              <div key={rev.id} className="p-3 bg-slate-50 rounded-xl border border-slate-100">
+              <div key={rev.id} className="p-3 bg-slate-50 rounded-lg border border-slate-100">
                 <div className="flex items-center justify-between">
-                  <strong className="text-xs font-bold text-slate-800">{rev.title}</strong>
+                  <strong className="text-xs font-semibold text-slate-800">{rev.title}</strong>
                   <span className="text-xs text-[#E8B65D] font-bold">★ {rev.rating}/5</span>
                 </div>
                 <p className="text-xs text-slate-600 mt-1">{rev.body}</p>
@@ -95,7 +95,7 @@ export default async function StoreProductDetailPage({
         <section className="pt-4">
           <div className="flex items-center gap-2 mb-4">
             <span className="w-2.5 h-2.5 rounded-full bg-[#5F9118]" />
-            <h2 className="text-lg font-black text-slate-800">
+            <h2 className="text-lg font-semibold text-slate-800">
               সম্পর্কিত আরও পণ্য
             </h2>
           </div>

@@ -73,10 +73,10 @@ export function TrackOrderClient({
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 my-6 font-sans">
       <div className="lg:col-span-6 space-y-6">
-        <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs">
+        <div className="bg-white rounded-lg border border-slate-200/80 p-6 shadow-xs">
           <div className="flex items-center gap-2 mb-4">
             <Truck className="w-5 h-5 text-[#5F9118]" />
-            <h2 className="text-lg font-black text-slate-800">
+            <h2 className="text-base font-semibold text-slate-800">
               ১. ভেরিফিকেশন কোড (OTP) পাঠান
             </h2>
           </div>
@@ -84,7 +84,7 @@ export function TrackOrderClient({
           {error !== null && (
             <div
               role="alert"
-              className="mb-4 p-3 bg-red-50 text-red-600 rounded-xl text-xs font-semibold border border-red-200"
+              className="mb-4 p-3 bg-red-50 text-red-600 rounded-lg text-xs font-semibold border border-red-200"
             >
               {error}
             </div>
@@ -113,7 +113,7 @@ export function TrackOrderClient({
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="017XXXXXXXX"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#5F9118] focus:ring-2 focus:ring-[#5F9118]/20 transition-all"
+                className="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm focus:outline-none focus:border-[#5F9118] focus:ring-2 focus:ring-[#5F9118]/20 transition-all"
               />
             </div>
             <div>
@@ -130,20 +130,20 @@ export function TrackOrderClient({
                 value={orderNumber}
                 onChange={(e) => setOrderNumber(e.target.value)}
                 placeholder="ORD-..."
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#5F9118] focus:ring-2 focus:ring-[#5F9118]/20 transition-all"
+                className="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm focus:outline-none focus:border-[#5F9118] focus:ring-2 focus:ring-[#5F9118]/20 transition-all"
               />
             </div>
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-[#5F9118] hover:bg-[#487D12] text-white py-2.5 rounded-xl font-bold text-sm shadow-xs transition-all active:scale-95 disabled:opacity-50"
+              className="w-full bg-[#5F9118] hover:bg-[#487D12] text-white py-2.5 rounded-lg font-semibold text-sm shadow-xs transition-all active:scale-95 disabled:opacity-50"
             >
               {loading ? "অপেক্ষা করুন..." : "OTP কোড পাঠান"}
             </button>
           </form>
 
           <form onSubmit={handleVerify} className="mt-8 pt-6 border-t border-slate-100 space-y-4">
-            <h2 className="text-base font-black text-slate-800">
+            <h2 className="text-base font-semibold text-slate-800">
               ২. OTP কোড যাচাই করুন
             </h2>
             <div>
@@ -161,13 +161,13 @@ export function TrackOrderClient({
                 value={otpCode}
                 onChange={(e) => setOtpCode(e.target.value)}
                 placeholder="123456"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#5F9118] focus:ring-2 focus:ring-[#5F9118]/20 transition-all tracking-widest text-center font-mono font-bold"
+                className="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm focus:outline-none focus:border-[#5F9118] focus:ring-2 focus:ring-[#5F9118]/20 transition-all tracking-widest text-center font-mono font-bold"
               />
             </div>
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-[#0F3F0D] hover:bg-[#071f06] text-white py-2.5 rounded-xl font-bold text-sm shadow-xs transition-all active:scale-95 disabled:opacity-50"
+              className="w-full bg-[#0F3F0D] hover:bg-[#071f06] text-white py-2.5 rounded-lg font-semibold text-sm shadow-xs transition-all active:scale-95 disabled:opacity-50"
             >
               {loading ? "যাচাই হচ্ছে..." : "অর্ডার স্ট্যাটাস দেখুন"}
             </button>
@@ -177,11 +177,11 @@ export function TrackOrderClient({
 
       <div className="lg:col-span-6">
         {result !== null ? (
-          <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs space-y-4">
+          <div className="bg-white rounded-lg border border-slate-200/80 p-6 shadow-xs space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div>
                 <span className="text-xs text-slate-400 font-semibold">অর্ডার আইডি</span>
-                <h3 className="text-lg font-black text-slate-800">
+                <h3 className="text-lg font-semibold text-slate-800">
                   {result.order.number}
                 </h3>
               </div>
@@ -223,12 +223,12 @@ export function TrackOrderClient({
             </div>
           </div>
         ) : (
-          <div className="bg-[#F4FAF6] rounded-2xl border border-[#5F9118]/20 p-8 text-center flex flex-col items-center justify-center h-full min-h-[300px]">
+          <div className="bg-[#F4FAF6] rounded-lg border border-[#5F9118]/20 p-8 text-center flex flex-col items-center justify-center h-full min-h-[300px]">
             <ShieldCheck className="w-12 h-12 text-[#5F9118] mb-3" />
-            <h3 className="text-base font-bold text-slate-800">
+            <h3 className="text-lg font-semibold text-slate-800">
               নিরাপদ অর্ডার ট্র্যাকিং
             </h3>
-            <p className="text-xs text-slate-500 mt-1 max-w-sm">
+            <p className="text-sm text-slate-500 mt-1 max-w-sm">
               আপনার অর্ডারের সঠিক ডেলিভারি অগ্রগতি জানতে আপনার ফোন নম্বর ও অর্ডার আইডি দিন।
             </p>
           </div>

@@ -287,8 +287,8 @@ export function PdpClient({
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 my-6 font-sans">
       <div className="lg:col-span-6 space-y-4">
-        <div className="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-6 shadow-xs">
-          <div className="relative rounded-xl overflow-hidden bg-slate-50 flex items-center justify-center min-h-[320px] max-h-[460px] border border-slate-100">
+        <div className="bg-white rounded-lg border border-slate-200/80 p-4 sm:p-4 shadow-xs">
+          <div className="relative rounded-lg overflow-hidden bg-slate-50 flex items-center justify-center min-h-[320px] max-h-[460px] border border-slate-100">
             <span className="absolute top-3 left-3 bg-[#5F9118] text-white text-xs font-bold px-3 py-1 rounded-full z-10 shadow-xs">
               ১০০% অর্গানিক ও খাঁটি
             </span>
@@ -337,7 +337,7 @@ export function PdpClient({
       </div>
 
       <div className="lg:col-span-6 space-y-5">
-        <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs space-y-4">
+        <div className="bg-white rounded-lg border border-slate-200/80 p-6 shadow-xs space-y-4">
           <div>
             <span className="text-xs font-bold text-[#5F9118] uppercase tracking-wider">
               {brandName || "BASA World Organic"}
@@ -360,12 +360,12 @@ export function PdpClient({
           </div>
 
           <div className="flex items-baseline gap-3 py-3 border-y border-slate-100">
-            <span className="text-2xl sm:text-3xl font-black text-[#5F9118]">
+            <span className="text-2xl sm:text-3xl font-semibold text-[#5F9118]">
               {formatBdt(effectivePrice)}
             </span>
             {selected.compareAtPrice !== null &&
               selected.compareAtPrice > effectivePrice && (
-                <span className="text-sm text-slate-400 line-through">
+                <span className="text-lg text-slate-400 line-through">
                   {formatBdt(selected.compareAtPrice)}
                 </span>
               )}
@@ -375,7 +375,7 @@ export function PdpClient({
             <div className="space-y-1.5">
               <label
                 htmlFor="pdp-variant"
-                className="block text-xs font-bold text-slate-700"
+                className="block text-xs sm:text-sm font-semibold text-slate-700"
               >
                 প্যাকেজ / সাইজ নির্বাচন করুন
               </label>
@@ -397,16 +397,16 @@ export function PdpClient({
 
           <div className="space-y-3 pt-2">
             <div className="flex items-center gap-3">
-              <span className="text-xs font-bold text-slate-700">পরিমাণ:</span>
-              <div className="flex items-center bg-slate-50 border border-slate-200 rounded-xl p-1">
+              <span className="text-xs sm:text-sm font-semibold text-slate-700">পরিমাণ:</span>
+              <div className="flex items-center bg-slate-50 border border-slate-200 rounded-lg p-1">
                 <button
                   type="button"
                   onClick={() => setQty((prev) => Math.max(1, prev - 1))}
-                  className="w-8 h-8 flex items-center justify-center rounded-lg bg-white hover:bg-slate-100 text-slate-700 shadow-2xs font-bold active:scale-95"
+                  className="w-8 h-8 flex items-center justify-center rounded-md bg-white hover:bg-slate-100 text-slate-700 shadow-2xs font-bold active:scale-95"
                 >
                   <Minus className="w-4 h-4" />
                 </button>
-                <span className="w-10 text-center font-black text-sm text-slate-800">
+                <span className="w-10 text-center font-semibold text-sm sm:text-base text-slate-800">
                   {qty}
                 </span>
                 <button
@@ -414,7 +414,7 @@ export function PdpClient({
                   onClick={() =>
                     setQty((prev) => Math.min(selected.stock || 99, prev + 1))
                   }
-                  className="w-8 h-8 flex items-center justify-center rounded-lg bg-white hover:bg-slate-100 text-slate-700 shadow-2xs font-bold active:scale-95"
+                  className="w-8 h-8 flex items-center justify-center rounded-md bg-white hover:bg-slate-100 text-slate-700 shadow-2xs font-bold active:scale-95"
                 >
                   <Plus className="w-4 h-4" />
                 </button>
@@ -426,7 +426,7 @@ export function PdpClient({
                 type="button"
                 disabled={outOfStock || loading}
                 onClick={() => handleAdd(false)}
-                className="w-full bg-[#5F9118] hover:bg-[#487D12] active:scale-[0.99] text-white py-3 px-4 rounded-xl font-black text-sm flex items-center justify-center gap-2 shadow-sm transition-all disabled:opacity-50"
+                className="w-full bg-[#5F9118] hover:bg-[#487D12] active:scale-[0.99] text-white py-3 px-4 rounded-lg font-semibold text-sm flex items-center justify-center gap-2 shadow-sm transition-all disabled:opacity-50"
               >
                 <ShoppingCart className="w-4.5 h-4.5" />
                 <span>ব্যাগে যোগ করুন</span>
@@ -436,7 +436,7 @@ export function PdpClient({
                 type="button"
                 disabled={outOfStock || loading}
                 onClick={() => handleAdd(true)}
-                className="w-full bg-[#0F3F0D] hover:bg-[#071f06] active:scale-[0.99] text-white py-3 px-4 rounded-xl font-black text-sm flex items-center justify-center gap-2 shadow-sm transition-all disabled:opacity-50"
+                className="w-full bg-[#0F3F0D] hover:bg-[#071f06] active:scale-[0.99] text-white py-3 px-4 rounded-lg font-semibold text-sm flex items-center justify-center gap-2 shadow-sm transition-all disabled:opacity-50"
               >
                 <span>এখনই অর্ডার করুন</span>
               </button>
@@ -445,7 +445,7 @@ export function PdpClient({
             {feedback !== null && (
               <p
                 role="status"
-                className={`text-xs font-bold p-2.5 rounded-lg text-center ${
+                className={`text-xs font-bold p-2.5 rounded-md text-center ${
                   feedback.includes("সফল")
                     ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
                     : "bg-red-50 text-red-600 border border-red-200"
@@ -620,16 +620,16 @@ export function PdpClient({
             </form>
           )}
 
-          <div className="bg-[#F4FAF6] rounded-xl p-4 border border-[#5F9118]/20 space-y-2 mt-4 text-xs text-slate-700">
-            <p className="flex items-center gap-2 font-bold text-[#0F3F0D]">
+          <div className="bg-[#F4FAF6] rounded-lg p-4 border border-[#5F9118]/20 space-y-2 mt-4 text-xs text-slate-700">
+            <p className="flex items-center gap-2 font-semibold text-[#0F3F0D]">
               <Truck className="w-4 h-4 text-[#5F9118]" />
               <span>সারাদেশে দ্রুত ক্যাশ অন হোম ডেলিভারি সুবিধা</span>
             </p>
-            <p className="flex items-center gap-2 font-bold text-[#0F3F0D]">
+            <p className="flex items-center gap-2 font-semibold text-[#0F3F0D]">
               <ShieldCheck className="w-4 h-4 text-[#5F9118]" />
               <span>১০০% খাঁটি ও প্রাকৃতিক না হলে মূল্য ফেরত গ্যারান্টি</span>
             </p>
-            <p className="flex items-center gap-2 font-bold text-[#0F3F0D]">
+            <p className="flex items-center gap-2 font-semibold text-[#0F3F0D]">
               <Check className="w-4 h-4 text-[#5F9118]" />
               <span>পণ্য হাতে পেয়ে চেক করে সম্পূর্ণ মূল্য পরিশোধ করুন</span>
             </p>

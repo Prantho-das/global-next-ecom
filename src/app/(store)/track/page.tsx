@@ -16,7 +16,7 @@ export default async function TrackOrderPage({
   return (
     <div className="py-6 font-sans">
       <div className="text-center max-w-xl mx-auto mb-6">
-        <h1 className="text-2xl sm:text-3xl font-black text-slate-800 tracking-tight">
+        <h1 className="text-2xl sm:text-3xl font-semibold text-slate-800 tracking-tight">
           অর্ডার ট্র্যাকিং সেবা
         </h1>
         <p className="text-xs sm:text-sm text-slate-500 mt-1">

@@ -265,7 +265,7 @@ export function CheckoutForm({
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 my-6 font-sans">
       <div className="lg:col-span-7">
-        <form onSubmit={handleSubmit} className="bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 shadow-xs space-y-5">
+        <form onSubmit={handleSubmit} className="bg-white rounded-lg border border-slate-200/80 p-6 sm:p-8 shadow-xs space-y-5">
           <div>
             <span className="text-xs font-bold text-[#5F9118] uppercase tracking-wider">ক্যাশ অন ডেলিভারি</span>
             <h2 className="text-xl sm:text-2xl font-semibold text-slate-800 tracking-tight mt-1">
@@ -276,7 +276,7 @@ export function CheckoutForm({
           {error !== null && (
             <div
               role="alert"
-              className="p-3 bg-red-50 text-red-600 rounded-xl text-xs font-semibold border border-red-200"
+              className="p-3 bg-red-50 text-red-600 rounded-lg text-xs font-semibold border border-red-200"
             >
               {error}
             </div>
@@ -299,7 +299,7 @@ export function CheckoutForm({
                     void captureAbandonContactAction({ contact: phone.trim() });
                   }
                 }}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#5F9118] focus:ring-2 focus:ring-[#5F9118]/20 transition-all"
+                className="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm focus:outline-none focus:border-[#5F9118] focus:ring-2 focus:ring-[#5F9118]/20 transition-all"
               />
             </div>
             {requirePhoneOtp && (
@@ -329,7 +329,7 @@ export function CheckoutForm({
                 value={otpCode}
                 onChange={(e) => setOtpCode(e.target.value)}
                 placeholder="123456"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#5F9118] focus:ring-2 focus:ring-[#5F9118]/20 transition-all font-mono font-bold tracking-widest"
+                className="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm focus:outline-none focus:border-[#5F9118] focus:ring-2 focus:ring-[#5F9118]/20 transition-all font-mono font-bold tracking-widest"
               />
             </div>
           )}
@@ -345,7 +345,7 @@ export function CheckoutForm({
               placeholder="যেমন: মোহাম্মদ আব্দুল্লাহ"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#5F9118] focus:ring-2 focus:ring-[#5F9118]/20 transition-all"
+              className="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm focus:outline-none focus:border-[#5F9118] focus:ring-2 focus:ring-[#5F9118]/20 transition-all"
             />
           </div>
 
@@ -362,7 +362,7 @@ export function CheckoutForm({
                   setSimpleZone(nextZone);
                   setCouponPreview(null);
                 }}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium focus:outline-none focus:border-[#5F9118] bg-slate-50/50"
+                className="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm font-medium focus:outline-none focus:border-[#5F9118] bg-slate-50/50"
               >
                 <option value="inside">
                   ঢাকার ভিতরে ({formatBdt(insideDhakaFee * 100)})
@@ -396,7 +396,7 @@ export function CheckoutForm({
                     );
                     setCouponPreview(null);
                   }}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium focus:outline-none focus:border-[#5F9118] bg-slate-50/50"
+                  className="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm font-medium focus:outline-none focus:border-[#5F9118] bg-slate-50/50"
                 >
                   {Object.keys(dynamicTree).map((c) => (
                     <option key={c} value={c}>
@@ -423,7 +423,7 @@ export function CheckoutForm({
                     );
                     setCouponPreview(null);
                   }}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium focus:outline-none focus:border-[#5F9118] bg-slate-50/50"
+                  className="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm font-medium focus:outline-none focus:border-[#5F9118] bg-slate-50/50"
                 >
                   {states.map((s) => (
                     <option key={s} value={s}>
@@ -445,7 +445,7 @@ export function CheckoutForm({
                     );
                     setCouponPreview(null);
                   }}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium focus:outline-none focus:border-[#5F9118] bg-slate-50/50"
+                  className="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm font-medium focus:outline-none focus:border-[#5F9118] bg-slate-50/50"
                 >
                   {districts.map((d) => (
                     <option key={d} value={d}>
@@ -460,7 +460,7 @@ export function CheckoutForm({
                   id="chk-thana"
                   value={thana}
                   onChange={(e) => setThana(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium focus:outline-none focus:border-[#5F9118] bg-slate-50/50"
+                  className="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm font-medium focus:outline-none focus:border-[#5F9118] bg-slate-50/50"
                 >
                   {thanas.map((t) => (
                     <option key={t} value={t}>
@@ -483,7 +483,7 @@ export function CheckoutForm({
               placeholder="বাড়ি নং, রোড নং, এলাকা"
               value={line}
               onChange={(e) => setLine(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#5F9118] focus:ring-2 focus:ring-[#5F9118]/20 transition-all"
+              className="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm focus:outline-none focus:border-[#5F9118] focus:ring-2 focus:ring-[#5F9118]/20 transition-all"
             />
           </div>
 
@@ -497,14 +497,14 @@ export function CheckoutForm({
               placeholder="ডেলিভারির বিশেষ নির্দেশনা থাকলে লিখুন"
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#5F9118] focus:ring-2 focus:ring-[#5F9118]/20 transition-all"
+              className="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm focus:outline-none focus:border-[#5F9118] focus:ring-2 focus:ring-[#5F9118]/20 transition-all"
             />
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-[#5F9118] hover:bg-[#487D12] active:scale-[0.99] text-white py-3.5 rounded-xl font-black text-base shadow-md shadow-[#5F9118]/25 transition-all disabled:opacity-50"
+            className="w-full bg-[#5F9118] hover:bg-[#487D12] active:scale-[0.99] text-white py-3.5 rounded-lg font-semibold text-base shadow-md shadow-[#5F9118]/25 transition-all disabled:opacity-50"
           >
             {loading ? "অর্ডার প্রসেস হচ্ছে..." : "অর্ডার নিশ্চিত করুন (ক্যাশ অন ডেলিভারি)"}
           </button>
@@ -512,18 +512,18 @@ export function CheckoutForm({
       </div>
 
       <div className="lg:col-span-5">
-        <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs space-y-4">
-          <h2 className="text-lg font-black text-slate-800 pb-3 border-b border-slate-100">
+        <div className="bg-white rounded-lg border border-slate-200/80 p-6 shadow-xs space-y-4">
+          <h2 className="text-lg font-semibold text-slate-800 pb-3 border-b border-slate-100">
             অর্ডার সামারি
           </h2>
           <div className="divide-y divide-slate-100">
             {items.map((item) => (
               <div key={item.variantId} className="py-2.5 flex justify-between items-center text-xs sm:text-sm">
                 <div>
-                  <p className="font-bold text-slate-800">{item.productName}</p>
-                  <p className="text-slate-400 text-xs">পরিমাণ: {item.qty} টি</p>
+                  <p className="font-semibold text-slate-800">{item.productName}</p>
+                  <p className="text-slate-400 text-sm">পরিমাণ: {item.qty} টি</p>
                 </div>
-                <span className="font-black text-[#0F3F0D]">
+                <span className="font-semibold text-[#0F3F0D] text-sm sm:text-base">
                   {formatBdt(item.unitPrice * item.qty)}
                 </span>
               </div>
@@ -537,13 +537,13 @@ export function CheckoutForm({
               placeholder="কুপন কোড"
               value={couponCode}
               onChange={(e) => setCouponCode(e.target.value)}
-              className="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-[#5F9118]"
+              className="flex-1 px-3 py-2 rounded-lg border border-slate-200 text-xs focus:outline-none focus:border-[#5F9118]"
             />
             <button
               type="button"
               onClick={handleApplyCoupon}
               disabled={couponCode.trim().length === 0}
-              className="bg-slate-800 hover:bg-slate-900 text-white px-4 py-2 rounded-xl text-xs font-bold transition-all disabled:opacity-50"
+              className="bg-slate-800 hover:bg-slate-900 text-white px-4 py-2 rounded-lg text-xs font-bold transition-all disabled:opacity-50"
             >
               প্রয়োগ করুন
             </button>
@@ -552,7 +552,7 @@ export function CheckoutForm({
           <div className="pt-3 border-t border-slate-100 space-y-2 text-xs sm:text-sm">
             <div className="flex justify-between text-slate-600">
               <span>সাবটোটাল</span>
-              <span className="font-bold text-slate-800">
+              <span className="font-semibold text-slate-800 text-sm sm:text-base">
                 {formatBdt(couponPreview?.subtotal ?? subtotal)}
               </span>
             </div>
@@ -570,13 +570,13 @@ export function CheckoutForm({
             )}
             <div className="flex justify-between text-slate-600">
               <span>ডেলিভারি চার্জ</span>
-              <span className="font-bold text-slate-800">
+              <span className="font-semibold text-slate-800 text-sm sm:text-base">
                 {couponPreview?.freeShippingApplied
                   ? "ফ্রি"
                   : formatBdt(shippingFeePoisha)}
               </span>
             </div>
-            <div className="flex justify-between items-center text-base font-black text-slate-800 pt-3 border-t border-slate-100">
+            <div className="flex justify-between items-center text-base font-semibold text-slate-800 pt-3 border-t border-slate-100">
               <span>সর্বমোট প্রদেয়</span>
               <span className="text-lg text-[#5F9118]">
                 {formatBdt(
