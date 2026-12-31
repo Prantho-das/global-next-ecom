@@ -84,7 +84,7 @@ export default async function StoreHomePage() {
       {!hasCmsYearlySection && activeEventBanner && activeEventBanner.bannerImage && (
         <Link
           href="/products"
-          className="block relative w-full h-36 sm:h-48 lg:h-56 rounded-2xl overflow-hidden border border-brand-border/20 shadow-card-sm group"
+          className="block relative w-full h-36 sm:h-48 lg:h-56 rounded-lg overflow-hidden shadow-card-sm group"
         >
           <Image
             src={activeEventBanner.bannerImage}
@@ -94,7 +94,7 @@ export default async function StoreHomePage() {
             className="object-cover group-hover:scale-[1.02] transition-transform duration-500"
           />
           <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/30 to-transparent flex flex-col justify-center px-6 sm:px-10 text-white">
-            <span className="inline-block w-fit bg-[#5F9118] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full mb-1.5">
+            <span className="inline-block w-fit bg-[#5F9118] text-white text-[11px] font-semibold px-2.5 py-0.5 rounded-full mb-1.5">
               {activeEventBanner.discountType === "percentage" ||
               activeEventBanner.discountType === "pct"
                 ? `${activeEventBanner.value}% ছাড়`
@@ -125,7 +125,7 @@ export default async function StoreHomePage() {
               {sec.title && (
                 <div className="flex items-center justify-between">
                   <div>
-                    <h2 className="text-lg sm:text-2xl font-black text-slate-800 tracking-tight">
+                    <h2 className="text-lg sm:text-2xl lg:text-3xl font-semibold text-slate-800 tracking-tight">
                       {sec.title}
                     </h2>
                     {sec.subtitle && (
@@ -136,7 +136,7 @@ export default async function StoreHomePage() {
                   </div>
                   <Link
                     href={targetLink}
-                    className="text-xs font-bold text-[#5F9118] hover:underline"
+                    className="text-sm font-semibold text-[#5F9118] hover:underline"
                   >
                     {ctaText}
                   </Link>
@@ -149,7 +149,7 @@ export default async function StoreHomePage() {
                   <Link
                     key={ev.id}
                     href={targetLink}
-                    className="relative rounded-2xl overflow-hidden border border-brand-border/20 shadow-card-sm bg-[#0F3F0D] text-white h-40 sm:h-48 group block"
+                    className="relative rounded-lg overflow-hidden shadow-card-sm bg-[#0F3F0D] text-white h-40 sm:h-48 group block"
                   >
                     {bannerImg !== "" && (
                       <Image
