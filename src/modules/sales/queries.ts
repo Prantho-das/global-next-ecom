@@ -154,13 +154,16 @@ export const getStoreHomeDataCached = unstable_cache(
             id: categories.id,
             name: categories.name,
             slug: categories.slug,
-            imageUrl: sql<string | null>`(
-              SELECT pi.url
-              FROM product_images pi
-              INNER JOIN product_categories pc ON pc.product_id = pi.product_id
-              WHERE pc.category_id = categories.id
-              ORDER BY pi.position ASC
-              LIMIT 1
+            imageUrl: sql<string | null>`COALESCE(
+              NULLIF(${categories.imageUrl}, ''),
+              (
+                SELECT pi.url
+                FROM product_images pi
+                INNER JOIN product_categories pc ON pc.product_id = pi.product_id
+                WHERE pc.category_id = categories.id
+                ORDER BY pi.position ASC
+                LIMIT 1
+              )
             )`,
           })
           .from(categories)

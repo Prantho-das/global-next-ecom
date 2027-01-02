@@ -113,6 +113,7 @@ export const getCategoriesTreeCached = unstable_cache(
         name: categories.name,
         slug: categories.slug,
         status: categories.status,
+        imageUrl: categories.imageUrl,
         path: categories.path,
         depth: categories.depth,
         position: categories.position,

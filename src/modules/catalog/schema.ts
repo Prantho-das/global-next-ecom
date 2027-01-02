@@ -46,6 +46,7 @@ export const categories = mysqlTable(
     name: varchar("name", { length: 191 }).notNull(),
     slug: varchar("slug", { length: 191 }).notNull(),
     status: varchar("status", { length: 32 }).notNull().default("active"),
+    imageUrl: text("image_url"),
     path: varchar("path", { length: 191 }).notNull(),
     depth: int("depth").notNull().default(0),
     position: int("position").notNull().default(0),

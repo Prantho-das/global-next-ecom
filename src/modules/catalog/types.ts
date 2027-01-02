@@ -40,6 +40,7 @@ export interface CategoryNode {
   name: string;
   slug: string;
   status: string;
+  imageUrl: string | null;
   path: string;
   depth: number;
   position: number;

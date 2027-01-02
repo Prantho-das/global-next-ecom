@@ -29,7 +29,10 @@ export function StoreCategorySection({
   const displayList = categories.map((c) => ({
     id: c.slug,
     name: c.name,
-    img: c.imageUrl ?? "/banners/organic-food-1.jpg",
+    img:
+      c.imageUrl && c.imageUrl.trim() !== ""
+        ? c.imageUrl
+        : "/banners/organic-food-1.jpg",
   }));
 
   function scroll(direction: "left" | "right") {
@@ -85,16 +88,16 @@ export function StoreCategorySection({
           <Link
             key={cat.id || idx}
             href={`/category/${encodeURIComponent(cat.id)}`}
-            className="group flex flex-col items-center text-center select-none transition-transform duration-300 hover:-translate-y-2 py-2 px-1 w-32 sm:w-36 md:w-40 shrink-0"
+            className="group flex flex-col items-center text-center select-none py-2 px-1 w-32 sm:w-36 md:w-40 shrink-0"
           >
             <div className="relative w-28 h-28 sm:w-32 sm:h-32 md:w-36 md:h-36 flex items-center justify-center mb-3">
-              <div className="absolute bottom-1 w-20 sm:w-24 h-2.5 bg-black/15 rounded-full blur-[4px]" />
               <Image
                 src={cat.img}
                 alt={cat.name}
-                width={140}
-                height={140}
-                className="relative z-10 max-h-full max-w-full object-contain filter drop-shadow-md group-hover:scale-110 group-hover:-translate-y-1.5 transition-all duration-300"
+                width={144}
+                height={144}
+                unoptimized
+                className="relative z-10 w-full h-full object-cover rounded-full border-2 border-slate-200/60 group-hover:border-[#5F9118] transition-colors duration-300"
               />
             </div>
 

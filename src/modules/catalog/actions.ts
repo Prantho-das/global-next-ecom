@@ -173,6 +173,32 @@ export const deleteBrandAction = createAction({
   },
 });
 
+export const deleteCategoryAction = createAction({
+  permission: "category:delete",
+  schema: deleteByIdSchema,
+  revalidateTags: ["categories"],
+  audit: {
+    action: "delete",
+    entity: "category",
+    getEntityId: (_out, input) => input.id,
+  },
+  handler: async (input) => {
+    const db = getDb();
+    const now = new Date();
+    await db.transaction(async (tx) => {
+      await tx
+        .update(categories)
+        .set({ parentId: null, depth: 0, updatedAt: now })
+        .where(eq(categories.parentId, input.id));
+      await tx
+        .update(categories)
+        .set({ deletedAt: now, updatedAt: now })
+        .where(eq(categories.id, input.id));
+    });
+    return { id: input.id };
+  },
+});
+
 export const upsertCategoryAction = createAction({
   permission: "category:create",
   schema: categoryInputSchema,
@@ -226,6 +252,7 @@ export const upsertCategoryAction = createAction({
           name: input.name,
           slug,
           status: input.status,
+          imageUrl: input.imageUrl ?? null,
           path,
           depth,
           position: input.position,
@@ -240,6 +267,7 @@ export const upsertCategoryAction = createAction({
         name: input.name,
         slug,
         status: input.status,
+        imageUrl: input.imageUrl ?? null,
         path,
         depth,
         position: input.position,

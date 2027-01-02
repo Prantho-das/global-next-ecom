@@ -36,6 +36,13 @@
       "when": 1796316896648,
       "tag": "0004_slim_caretaker",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "5",
+      "when": 1798914687696,
+      "tag": "0005_boring_zaladane",
+      "breakpoints": true
     }
   ]
 }

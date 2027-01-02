@@ -44,6 +44,7 @@ export const categoryInputSchema = z.object({
   name: z.string().trim().min(1, "Category name is required").max(120),
   slug: z.string().trim().max(140).optional(),
   status: z.enum(["active", "inactive"]).default("active"),
+  imageUrl: z.string().trim().max(500).nullable().optional(),
   position: z.number().int().min(0).default(0),
   seo: seoMetaSchema.optional(),
 });

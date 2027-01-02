@@ -19,13 +19,23 @@ const EXT_BY_MIME: Record<string, string> = {
 export async function POST(req: Request): Promise<Response> {
   const session = await getSession();
   const userId = session?.user?.id ?? null;
-  const [canCreate, canUpdate, canBrand, canSetting] = await Promise.all([
-    checkPermission(userId, "product:create"),
-    checkPermission(userId, "product:update"),
-    checkPermission(userId, "brand:create"),
-    checkPermission(userId, "setting:update"),
-  ]);
-  if (!canCreate && !canUpdate && !canBrand && !canSetting) {
+  const [canCreate, canUpdate, canBrand, canCategoryCreate, canCategoryUpdate, canSetting] =
+    await Promise.all([
+      checkPermission(userId, "product:create"),
+      checkPermission(userId, "product:update"),
+      checkPermission(userId, "brand:create"),
+      checkPermission(userId, "category:create"),
+      checkPermission(userId, "category:update"),
+      checkPermission(userId, "setting:update"),
+    ]);
+  if (
+    !canCreate &&
+    !canUpdate &&
+    !canBrand &&
+    !canCategoryCreate &&
+    !canCategoryUpdate &&
+    !canSetting
+  ) {
     return Response.json({ error: "Unauthorized" }, { status: 403 });
   }
 
